@@ -437,6 +437,23 @@ func _build_ship() -> void:
 	_ship_cylinder(0.13, 0.30, Vector3(0, 1.34, 8.45), Vector3.ZERO, steel, 12)
 	_ship_box(Vector3(0.42, 0.08, 0.12), Vector3(0, 1.52, 8.45), hatch_edge)
 
+
+	# Shipyard silhouette pass: access ladders, mast bracing and emergency equipment.
+	var ladder_mat := _ship_material(Color(0.34, 0.37, 0.36), 0.78, 0.48)
+	for side in [-1.0, 1.0]:
+		_ship_box(Vector3(0.055, 1.35, 0.06), Vector3(side * 1.34, 2.55, 1.08), ladder_mat)
+		for rung_index in range(7):
+			_ship_box(Vector3(0.16, 0.045, 0.055), Vector3(side * 1.34, 1.98 + rung_index * 0.18, 1.08), ladder_mat)
+		# Mast diagonal braces give the bridge silhouette more structure.
+		_ship_box(Vector3(0.055, 1.55, 0.055), Vector3(side * 0.42, 5.85, 2.0), ladder_mat).rotation.z = side * 0.34
+		# Emergency life rings on the outer superstructure.
+		var ring_mat := _ship_material(Color(0.82, 0.34, 0.12), 0.04, 0.86)
+		_ship_cylinder(0.22, 0.10, Vector3(side * 1.38, 2.18, 3.35), Vector3(0, 0, PI / 2.0), ring_mat, 20)
+		_ship_cylinder(0.13, 0.12, Vector3(side * 1.40, 2.18, 3.35), Vector3(0, 0, PI / 2.0), dark, 16)
+	# Bridge roof equipment housings and compact sensor domes.
+	_ship_box(Vector3(0.58, 0.18, 0.48), Vector3(0, 3.92, 2.18), dark)
+	_ship_cylinder(0.18, 0.22, Vector3(0, 4.12, 2.18), Vector3.ZERO, glass, 16)
+
 func _ship_material(color: Color, metal: float, rough: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
