@@ -27,7 +27,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	game_manager = get_tree().get_first_node_in_group("game_manager")
 	add_to_group("game_ui_manager")
-	compact_layout = get_viewport().get_visible_rect().size.x < 760.0
+	var viewport_size := get_viewport().get_visible_rect().size
+	compact_layout = viewport_size.x < 1100.0 or viewport_size.x / maxf(viewport_size.y, 1.0) > 1.65
 	local_data.load(local_data_path)
 	_build_interface()
 
