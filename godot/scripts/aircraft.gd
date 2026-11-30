@@ -415,6 +415,22 @@ func _build_aircraft() -> void:
 	_air_box(Vector3(0.68, 0.035, 0.10), Vector3(0, 0.15, 2.77), fastener)
 	_air_box(Vector3(0.22, 0.08, 0.26), Vector3(0, 0.56, 1.40), panel_line)
 
+
+	# Airframe silhouette pass: wing-root fairings, flap-track covers and tail service details.
+	var fairing_mat := _air_material(Color(0.16, 0.19, 0.20), 0.58, 0.66)
+	for side in [-1.0, 1.0]:
+		_air_box(Vector3(0.62, 0.13, 1.18), Vector3(side * 1.18, -0.12, 0.18), fairing_mat)
+		for track_index in range(3):
+			var track_x := side * (1.55 + float(track_index) * 1.18)
+			_air_box(Vector3(0.13, 0.10, 0.62), Vector3(track_x, -0.20, 0.70), dark)
+			_air_box(Vector3(0.09, 0.07, 0.46), Vector3(track_x, -0.26, 0.70), steel_air())
+		# Reinforced tailplane root and rudder hinge fairings.
+		_air_box(Vector3(0.42, 0.10, 0.48), Vector3(side * 0.82, 0.10, 2.35), fairing_mat)
+	# Two dorsal blade antennas with low-profile mounting plates.
+	for antenna_x in [-0.24, 0.24]:
+		_air_box(Vector3(0.10, 0.045, 0.28), Vector3(antenna_x, 0.45, 1.05), dark)
+		_air_box(Vector3(0.025, 0.34, 0.035), Vector3(antenna_x, 0.63, 1.05), steel_air())
+
 func _add_aircraft_scorch(impact: Vector3) -> void:
 	var mark := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
