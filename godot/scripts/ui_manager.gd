@@ -890,6 +890,36 @@ func _create_hangar_preview(vehicle_class: String) -> void:
 	floor.material_override = floor_material
 	floor.position.y = -0.15
 	stage.add_child(floor)
+
+	# Raised inspection turntable with restrained WBM orange guide rings.
+	var pedestal := MeshInstance3D.new()
+	var pedestal_mesh := CylinderMesh.new()
+	pedestal_mesh.top_radius = 4.8
+	pedestal_mesh.bottom_radius = 5.0
+	pedestal_mesh.height = 0.22
+	pedestal.mesh = pedestal_mesh
+	var pedestal_material := StandardMaterial3D.new()
+	pedestal_material.albedo_color = Color(0.10, 0.13, 0.14)
+	pedestal_material.metallic = 0.48
+	pedestal_material.roughness = 0.62
+	pedestal.material_override = pedestal_material
+	pedestal.position.y = -0.035
+	stage.add_child(pedestal)
+
+	var guide_ring := MeshInstance3D.new()
+	var guide_mesh := TorusMesh.new()
+	guide_mesh.inner_radius = 4.62
+	guide_mesh.outer_radius = 4.68
+	guide_ring.mesh = guide_mesh
+	var guide_material := StandardMaterial3D.new()
+	guide_material.albedo_color = ACCENT
+	guide_material.emission_enabled = true
+	guide_material.emission = ACCENT.darkened(0.18)
+	guide_material.emission_energy_multiplier = 0.45
+	guide_ring.material_override = guide_material
+	guide_ring.position.y = 0.085
+	stage.add_child(guide_ring)
+
 	var model: Node3D
 	match vehicle_class:
 		"aircraft":
