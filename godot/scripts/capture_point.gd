@@ -16,12 +16,16 @@ var _label: Label3D
 
 func _ready() -> void:
 	_ring = MeshInstance3D.new()
-	var ring_mesh := CylinderMesh.new()
-	ring_mesh.top_radius = capture_radius
-	ring_mesh.bottom_radius = capture_radius
-	ring_mesh.height = 0.12
+	# A hollow torus marks the capture boundary. The previous solid cylinder
+	# covered the entire capture zone with a flat pale disc, which looked like
+	# missing/snow-white terrain in the battle view.
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = capture_radius - 0.24
+	ring_mesh.outer_radius = capture_radius
+	ring_mesh.rings = 8
+	ring_mesh.ring_segments = 64
 	_ring.mesh = ring_mesh
-	_ring.position.y = 0.08
+	_ring.position.y = 0.12
 	add_child(_ring)
 
 	_core = MeshInstance3D.new()
