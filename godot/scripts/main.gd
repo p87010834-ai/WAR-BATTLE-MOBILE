@@ -150,11 +150,14 @@ func _build_world() -> void:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.035, 0.105, 0.19)
-	sky_material.sky_horizon_color = Color(0.39, 0.49, 0.53)
-	sky_material.ground_bottom_color = Color(0.075, 0.085, 0.09)
-	sky_material.ground_horizon_color = Color(0.24, 0.29, 0.30)
-	sky_material.sun_angle_max = 18.0
+	sky_material.sky_top_color = Color(0.018, 0.065, 0.15)
+	sky_material.sky_horizon_color = Color(0.48, 0.56, 0.59)
+	sky_material.ground_bottom_color = Color(0.055, 0.065, 0.07)
+	sky_material.ground_horizon_color = Color(0.28, 0.34, 0.35)
+	sky_material.sky_curve = 0.22
+	sky_material.ground_curve = 0.28
+	sky_material.sun_angle_max = 12.0
+	sky_material.sun_curve = 0.12
 	sky.sky_material = sky_material
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -194,6 +197,8 @@ func _build_world() -> void:
 	var ground_mesh := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(180, 180)
+	plane.subdivide_width = 48
+	plane.subdivide_depth = 48
 	ground_mesh.mesh = plane
 	var ground_shader := Shader.new()
 	ground_shader.code = """
@@ -252,6 +257,8 @@ void fragment() {
 	var ocean := MeshInstance3D.new()
 	var ocean_mesh := PlaneMesh.new()
 	ocean_mesh.size = Vector2(100, 38)
+	ocean_mesh.subdivide_width = 48
+	ocean_mesh.subdivide_depth = 24
 	ocean.mesh = ocean_mesh
 	ocean.position = Vector3(0, 0.035, -69)
 	var ocean_material := StandardMaterial3D.new()
