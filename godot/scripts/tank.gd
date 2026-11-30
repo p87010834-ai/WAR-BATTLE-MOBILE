@@ -26,6 +26,10 @@ var repair_cooldown := 0.0
 var _road_wheels: Array[MeshInstance3D] = []
 var _suspension_phase := 0.0
 
+func apply_hangar_paint(paint: Color) -> void:
+	if is_instance_valid(hull_material):
+		hull_material.albedo_color = paint
+
 func _ready() -> void:
 	add_to_group("combat_vehicles")
 	health = max_health
