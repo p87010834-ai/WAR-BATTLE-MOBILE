@@ -333,7 +333,7 @@ void fragment() {
 	var camera := Camera3D.new()
 	camera.name = "BattleCamera"
 	camera.position = Vector3(0, 10.5, 14.5)
-	camera.rotation_degrees = Vector3(32, 0, 0)
+	camera.rotation_degrees = Vector3(-32, 0, 0)
 	camera.fov = 64.0
 	camera.near = 0.12
 	camera.far = 420.0
