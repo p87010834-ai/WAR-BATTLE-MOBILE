@@ -299,21 +299,88 @@ func _build_battle_selection_page() -> void:
 	_add_action("НАЗАД В ГЛАВНОЕ МЕНЮ", _open_page.bind("Главное меню"))
 
 func _build_main_menu_page() -> void:
-	_add_heading("ЦЕНТР КОМАНДОВАНИЯ")
-	_add_text("WAR BATTLE MOBILE")
-	_add_text("Объединённые бои бронетехники, авиации и флота. Выберите действие или настройте свою технику.")
+	# A compact command-centre layout replaces the old stack of full-width
+	# buttons. Landscape phones get a two-column action grid; portrait keeps
+	# a single readable column.
+	var hero := PanelContainer.new()
+	var hero_style := StyleBoxFlat.new()
+	hero_style.bg_color = Color(0.075, 0.105, 0.12, 1.0)
+	hero_style.border_color = Color(0.48, 0.25, 0.13, 1.0)
+	hero_style.set_border_width_all(1)
+	hero_style.set_corner_radius_all(10)
+	hero_style.content_margin_left = 16
+	hero_style.content_margin_right = 16
+	hero_style.content_margin_top = 14
+	hero_style.content_margin_bottom = 14
+	hero.add_theme_stylebox_override("panel", hero_style)
+	content_box.add_child(hero)
+
+	var hero_content := VBoxContainer.new()
+	hero_content.add_theme_constant_override("separation", 6)
+	hero.add_child(hero_content)
+
+	var eyebrow := Label.new()
+	eyebrow.text = "WAR BATTLE MOBILE  /  COMMAND"
+	eyebrow.add_theme_font_size_override("font_size", 11)
+	eyebrow.add_theme_color_override("font_color", Color(0.78, 0.57, 0.38))
+	hero_content.add_child(eyebrow)
+
+	var title := Label.new()
+	title.text = "ЦЕНТР КОМАНДОВАНИЯ"
+	title.add_theme_font_size_override("font_size", 22 if compact_layout else 28)
+	title.add_theme_color_override("font_color", ACCENT)
+	hero_content.add_child(title)
+
+	var description := Label.new()
+	description.text = "Объединённые бои бронетехники, авиации и флота. Подготовьте технику и выберите сражение."
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.add_theme_font_size_override("font_size", 13 if compact_layout else 16)
+	description.add_theme_color_override("font_color", Color(0.82, 0.86, 0.86))
+	hero_content.add_child(description)
+
+	var stats := Label.new()
 	if is_instance_valid(game_manager):
 		var profile = game_manager.profile
-		_add_text("УРОВЕНЬ ПРОФИЛЯ: %d  •  БОЁВ: %d  •  ПОБЕД: %d" % [profile.account_level, profile.total_battles, profile.total_wins])
+		stats.text = "УР. %d     БОЁВ %d     ПОБЕД %d" % [profile.account_level, profile.total_battles, profile.total_wins]
 	else:
-		_add_text("Профиль загружается…")
-	_add_action("ПРОДОЛЖИТЬ СРАЖЕНИЕ", _hide_menu)
-	_add_action("ВЫБРАТЬ РЕЖИМ И БОЙ", _open_page.bind("Выбор боя"))
-	_add_action("ОТКРЫТЬ АНГАР", _open_page.bind("Ангар"))
-	_add_action("ПРОФИЛЬ И ПРОГРЕСС", _open_page.bind("Профиль"))
-	_add_action("НАСТРОЙКИ И ГРАФИКА", _open_page.bind("Настройки"))
-	_add_action("ПЕРЕЗАПУСТИТЬ ТЕСТОВЫЙ БОЙ", _restart_match)
-	_add_text("СТАТУС СБОРКИ: игровой прототип. Онлайн-серверы, матчмейкинг и сетевые социальные функции пока не подключены.")
+		stats.text = "ПРОФИЛЬ ЗАГРУЖАЕТСЯ"
+	stats.add_theme_font_size_override("font_size", 12 if compact_layout else 14)
+	stats.add_theme_color_override("font_color", Color(1.0, 0.68, 0.34))
+	hero_content.add_child(stats)
+
+	var actions := GridContainer.new()
+	var view_size := get_viewport().get_visible_rect().size
+	actions.columns = 2 if view_size.x > view_size.y * 1.2 else 1
+	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_theme_constant_override("h_separation", 10)
+	actions.add_theme_constant_override("v_separation", 10)
+	content_box.add_child(actions)
+
+	var action_items := [
+		["ПРОДОЛЖИТЬ СРАЖЕНИЕ", _hide_menu],
+		["ВЫБРАТЬ РЕЖИМ И БОЙ", _open_page.bind("Выбор боя")],
+		["АНГАР ТЕХНИКИ", _open_page.bind("Ангар")],
+		["ПРОФИЛЬ И ПРОГРЕСС", _open_page.bind("Профиль")],
+		["НАСТРОЙКИ И ГРАФИКА", _open_page.bind("Настройки")],
+		["ПЕРЕЗАПУСТИТЬ БОЙ", _restart_match]
+	]
+	for item in action_items:
+		var button := Button.new()
+		button.text = str(item[0])
+		button.custom_minimum_size = Vector2(0, 54)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.focus_mode = Control.FOCUS_NONE
+		button.add_theme_font_size_override("font_size", 12 if compact_layout else 15)
+		_style_button(button, Color(0.28, 0.15, 0.09, 1.0))
+		actions.add_child(button)
+		button.pressed.connect(item[1])
+
+	var status := Label.new()
+	status.text = "ТЕХНИЧЕСКИЙ ПРОТОТИП  •  ЛОКАЛЬНЫЙ БОЙ С БОТАМИ  •  ОНЛАЙН-СЕРВЕР ЕЩЁ НЕ ПОДКЛЮЧЁН"
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.add_theme_font_size_override("font_size", 10 if compact_layout else 12)
+	status.add_theme_color_override("font_color", Color(0.67, 0.73, 0.74))
+	content_box.add_child(status)
 
 func _add_heading(value: String) -> void:
 	var label := Label.new()
