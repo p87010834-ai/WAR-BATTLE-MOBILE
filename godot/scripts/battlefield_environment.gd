@@ -18,6 +18,7 @@ func _ready() -> void:
 	_add_road_markings()
 	_add_rock_fields()
 	_add_ground_scars()
+	_add_scrub_and_grass()
 	_add_outpost()
 
 func _make_materials() -> void:
@@ -305,3 +306,60 @@ func _add_ground_scars() -> void:
 		for tuft_index in range(3):
 			var tuft := _box(self, Vector3(0.08, randf_range(0.12, 0.28), 0.42), Vector3(x + randf_range(-radius, radius), 0.12, z + randf_range(-radius, radius)), dry_tuft, randf_range(-0.7, 0.7))
 			tuft.rotation.z = randf_range(-0.12, 0.12)
+
+
+func _add_scrub_and_grass() -> void:
+	# Instanced scrub clumps add silhouette variation without spawning hundreds of nodes.
+	var shrub_mesh := SphereMesh.new()
+	shrub_mesh.radius = 0.62
+	shrub_mesh.height = 0.78
+	shrub_mesh.radial_segments = 8
+	shrub_mesh.rings = 5
+	var shrub_mat := StandardMaterial3D.new()
+	shrub_mat.albedo_color = Color(0.13, 0.19, 0.11)
+	shrub_mat.roughness = 1.0
+	shrub_mesh.material = shrub_mat
+	var shrubs := MultiMesh.new()
+	shrubs.transform_format = MultiMesh.TRANSFORM_3D
+	shrubs.use_colors = true
+	shrubs.mesh = shrub_mesh
+	shrubs.instance_count = 96
+	for i in range(shrubs.instance_count):
+		var x := randf_range(-86.0, 86.0)
+		var z := randf_range(-78.0, 68.0)
+		if Vector2(x, z - 18.0).length() < 34.0:
+			x += 40.0 if x >= 0.0 else -40.0
+		var scale_x := randf_range(0.55, 1.5)
+		var scale_y := randf_range(0.35, 0.8)
+		var scale_z := randf_range(0.6, 1.35)
+		var basis := Basis(Vector3.UP, randf_range(0.0, TAU)).scaled(Vector3(scale_x, scale_y, scale_z))
+		shrubs.set_instance_transform(i, Transform3D(basis, Vector3(x, scale_y * 0.34, z)))
+		var shade := randf_range(0.75, 1.18)
+		shrubs.set_instance_color(i, Color(shade, shade * 1.02, shade * 0.82, 1.0))
+	var shrub_instance := MultiMeshInstance3D.new()
+	shrub_instance.multimesh = shrubs
+	add_child(shrub_instance)
+
+	# Small gravel and dry-earth flecks are instanced in a separate pass.
+	var gravel_mesh := SphereMesh.new()
+	gravel_mesh.radius = 0.12
+	gravel_mesh.height = 0.07
+	gravel_mesh.radial_segments = 6
+	gravel_mesh.rings = 3
+	var gravel_mat := StandardMaterial3D.new()
+	gravel_mat.albedo_color = Color(0.31, 0.29, 0.23)
+	gravel_mat.roughness = 1.0
+	gravel_mesh.material = gravel_mat
+	var gravel := MultiMesh.new()
+	gravel.transform_format = MultiMesh.TRANSFORM_3D
+	gravel.mesh = gravel_mesh
+	gravel.instance_count = 180
+	for i in range(gravel.instance_count):
+		var x := randf_range(-86.0, 86.0)
+		var z := randf_range(-78.0, 68.0)
+		var size := randf_range(0.45, 1.8)
+		var basis := Basis(Vector3.UP, randf_range(0.0, TAU)).scaled(Vector3(size, size * 0.3, size))
+		gravel.set_instance_transform(i, Transform3D(basis, Vector3(x, 0.045, z)))
+	var gravel_instance := MultiMeshInstance3D.new()
+	gravel_instance.multimesh = gravel
+	add_child(gravel_instance)
