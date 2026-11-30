@@ -327,6 +327,7 @@ func _build_graphics_settings() -> void:
 	content_box.add_child(quality)
 	quality.item_selected.connect(func(index: int):
 		settings.graphics_quality = index
+		settings.apply_graphics()
 		settings.save_settings()
 	)
 	_add_text("Выбранный профиль сохраняется. Полное применение профилей к теням, LOD, эффектам и разрешению ещё требует графического менеджера.")
@@ -652,6 +653,7 @@ func _build_settings_page() -> void:
 	content_box.add_child(quality)
 	quality.item_selected.connect(func(index: int):
 		settings.graphics_quality = index
+		settings.apply_graphics()
 		settings.save_settings()
 	)
 	_add_text("Язык интерфейса")
