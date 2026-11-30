@@ -399,7 +399,7 @@ func _build_aircraft() -> void:
 	for side in [-1.0, 1.0]:
 		# Fine segmented inspection panels along the wing roots.
 		for panel_index in range(4):
-			var px := side * (0.78 + float(panel_index) * 0.62)
+			var px: float = side * (0.78 + float(panel_index) * 0.62)
 			_air_box(Vector3(0.025, 0.012, 0.42), Vector3(px, -0.002, -0.30), panel_line)
 			for fastener_index in range(3):
 				var fz := -0.44 + float(fastener_index) * 0.14
