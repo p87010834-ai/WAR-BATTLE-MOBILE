@@ -28,6 +28,10 @@ var _visual_root: Node3D
 var _wave_phase := 0.0
 var _turn_visual := 0.0
 
+func apply_hangar_paint(paint: Color) -> void:
+	if is_instance_valid(_hull_material):
+		_hull_material.albedo_color = paint
+
 func _ready() -> void:
 	add_to_group("combat_vehicles")
 	add_to_group("naval_vehicles")
