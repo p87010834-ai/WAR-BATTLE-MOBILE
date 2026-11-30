@@ -31,6 +31,10 @@ var _elevator: Node3D
 var _rudder: Node3D
 var _visual_time := 0.0
 
+func apply_hangar_paint(paint: Color) -> void:
+	if is_instance_valid(_visual_material):
+		_visual_material.albedo_color = paint
+
 func _ready() -> void:
 	add_to_group("combat_vehicles")
 	health = max_health
