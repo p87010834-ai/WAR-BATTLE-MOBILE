@@ -492,6 +492,7 @@ func _apply_paint_to_current_fleet(vehicle_class: String, paint_id: String) -> v
 func _build_hangar_paint_controls(vehicle_class: String) -> void:
 	_add_heading("ОКРАСКА ТЕХНИКИ")
 	var selected_paint := str(local_data.get_value("hangar_paint", vehicle_class, "olive"))
+	_apply_paint_to_current_fleet(vehicle_class, selected_paint)
 	var paint_selector := OptionButton.new()
 	for option in _hangar_paint_options():
 		paint_selector.add_item(str(option.name))
