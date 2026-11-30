@@ -116,6 +116,8 @@ func _build_interface() -> void:
 		for page in PAGES:
 			var nav_button := Button.new()
 			nav_button.text = page
+			nav_button.add_to_group("wbm_navigation_buttons")
+			nav_button.set_meta("wbm_page", page)
 			nav_button.custom_minimum_size = Vector2(92, 40)
 			nav_button.focus_mode = Control.FOCUS_NONE
 			nav_button.add_theme_font_size_override("font_size", 11)
@@ -137,6 +139,8 @@ func _build_interface() -> void:
 		for page in PAGES:
 			var nav_button := Button.new()
 			nav_button.text = page
+			nav_button.add_to_group("wbm_navigation_buttons")
+			nav_button.set_meta("wbm_page", page)
 			nav_button.custom_minimum_size.y = 40
 			nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			nav_button.focus_mode = Control.FOCUS_NONE
@@ -189,6 +193,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _open_page(page: String) -> void:
 	current_page = page
 	page_title.text = "WBM / " + page.to_upper()
+	_refresh_navigation_state()
 	for child in content_box.get_children():
 		child.queue_free()
 	match page:
@@ -305,8 +310,67 @@ func _polish_page_tree() -> void:
 	for control in content_box.find_children("*", "CheckButton", true, false):
 		var toggle := control as CheckButton
 		if toggle != null:
+			toggle.custom_minimum_size.y = maxi(toggle.custom_minimum_size.y, 38)
 			toggle.add_theme_font_size_override("font_size", 12 if compact_layout else 14)
 			toggle.add_theme_color_override("font_color", Color(0.85, 0.89, 0.88))
+	for control in content_box.find_children("*", "TextEdit", true, false):
+		var editor := control as TextEdit
+		if editor != null:
+			editor.add_theme_color_override("font_color", Color(0.93, 0.95, 0.92))
+			editor.add_theme_color_override("font_placeholder_color", Color(0.52, 0.60, 0.61))
+			var editor_style := StyleBoxFlat.new()
+			editor_style.bg_color = Color(0.025, 0.045, 0.052, 1.0)
+			editor_style.border_color = Color(0.25, 0.34, 0.36, 1.0)
+			editor_style.set_border_width_all(1)
+			editor_style.set_corner_radius_all(5)
+			editor.add_theme_stylebox_override("normal", editor_style)
+	for control in content_box.find_children("*", "HSlider", true, false):
+		var slider := control as HSlider
+		if slider != null:
+			slider.custom_minimum_size.y = maxi(slider.custom_minimum_size.y, 30)
+			var track := StyleBoxLine.new()
+			track.color = Color(0.24, 0.32, 0.34, 1.0)
+			track.thickness = 5
+			slider.add_theme_stylebox_override("slider", track)
+			var fill := StyleBoxLine.new()
+			fill.color = ACCENT
+			fill.thickness = 5
+			slider.add_theme_stylebox_override("grabber_area", fill)
+	for control in content_box.find_children("*", "ProgressBar", true, false):
+		var progress := control as ProgressBar
+		if progress != null:
+			progress.custom_minimum_size.y = maxi(progress.custom_minimum_size.y, 12)
+			var progress_bg := StyleBoxFlat.new()
+			progress_bg.bg_color = Color(0.10, 0.15, 0.16, 1.0)
+			progress_bg.set_corner_radius_all(4)
+			var progress_fill := StyleBoxFlat.new()
+			progress_fill.bg_color = ACCENT
+			progress_fill.set_corner_radius_all(4)
+			progress.add_theme_stylebox_override("background", progress_bg)
+			progress.add_theme_stylebox_override("fill", progress_fill)
+	for control in content_box.find_children("*", "Label", true, false):
+		var label := control as Label
+		if label != null:
+			label.add_theme_color_override("font_color", Color(0.86, 0.89, 0.88))
+
+
+func _refresh_navigation_state() -> void:
+	for control in get_tree().get_nodes_in_group("wbm_navigation_buttons"):
+		if not is_instance_valid(control) or not control is Button:
+			continue
+		var button := control as Button
+		var selected := str(button.get_meta("wbm_page", "")) == current_page
+		var base := StyleBoxFlat.new()
+		base.bg_color = Color(0.31, 0.17, 0.10, 1.0) if selected else Color(0.12, 0.17, 0.19, 1.0)
+		base.border_color = ACCENT if selected else Color(0.25, 0.33, 0.35, 1.0)
+		base.set_border_width_all(1)
+		base.border_width_left = 3 if selected else 1
+		base.set_corner_radius_all(5)
+		button.add_theme_stylebox_override("normal", base)
+		var hover := base.duplicate()
+		hover.bg_color = Color(0.34, 0.22, 0.15, 1.0) if selected else Color(0.18, 0.24, 0.25, 1.0)
+		hover.border_color = ACCENT
+		button.add_theme_stylebox_override("hover", hover)
 
 
 func _build_battle_selection_page() -> void:
