@@ -498,8 +498,7 @@ func _build_hangar_page() -> void:
 		hangar_preview_class = classes[index]
 		local_data.set_value("hangar", "preview_class", hangar_preview_class)
 		_save_local_data()
-		_create_hangar_preview(hangar_preview_class)
-		_open_hangar_details(hangar_preview_class)
+		_open_page("Ангар")
 	)
 	_open_hangar_details(hangar_preview_class)
 	_add_heading("ПАРК ТЕХНИКИ")
