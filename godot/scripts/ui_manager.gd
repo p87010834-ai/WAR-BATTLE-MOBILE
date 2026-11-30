@@ -245,6 +245,68 @@ func _open_page(page: String) -> void:
 			_build_events_page()
 		"Боевой пропуск":
 			_build_season_page()
+	# Apply one coherent visual language to every page, including controls created
+	# directly by individual screens. Keep each screen's behavior and data intact.
+	_polish_page_tree()
+
+
+func _polish_page_tree() -> void:
+	if not is_instance_valid(content_box):
+		return
+	for control in content_box.find_children("*", "Button", true, false):
+		var button := control as Button
+		if button == null:
+			continue
+		button.custom_minimum_size.y = maxi(button.custom_minimum_size.y, 42)
+		button.add_theme_font_size_override("font_size", 12 if compact_layout else 14)
+		button.add_theme_color_override("font_color", Color(0.96, 0.95, 0.91))
+		button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
+		button.add_theme_color_override("font_disabled_color", Color(0.48, 0.53, 0.53))
+		var normal := StyleBoxFlat.new()
+		normal.bg_color = Color(0.105, 0.15, 0.17, 1.0)
+		normal.border_color = Color(0.31, 0.39, 0.39, 1.0)
+		normal.set_border_width_all(1)
+		normal.set_corner_radius_all(6)
+		normal.content_margin_left = 9
+		normal.content_margin_right = 9
+		normal.content_margin_top = 5
+		normal.content_margin_bottom = 5
+		var hover := normal.duplicate()
+		hover.bg_color = Color(0.17, 0.23, 0.24, 1.0)
+		hover.border_color = ACCENT
+		var pressed := normal.duplicate()
+		pressed.bg_color = Color(0.30, 0.16, 0.10, 1.0)
+		pressed.border_color = ACCENT
+		var disabled := normal.duplicate()
+		disabled.bg_color = Color(0.07, 0.09, 0.10, 1.0)
+		button.add_theme_stylebox_override("normal", normal)
+		button.add_theme_stylebox_override("hover", hover)
+		button.add_theme_stylebox_override("pressed", pressed)
+		button.add_theme_stylebox_override("disabled", disabled)
+	for control in content_box.find_children("*", "OptionButton", true, false):
+		var option := control as OptionButton
+		if option != null:
+			option.custom_minimum_size.y = maxi(option.custom_minimum_size.y, 42)
+			option.add_theme_font_size_override("font_size", 12 if compact_layout else 14)
+	for control in content_box.find_children("*", "LineEdit", true, false):
+		var field := control as LineEdit
+		if field != null:
+			field.custom_minimum_size.y = maxi(field.custom_minimum_size.y, 40)
+			field.add_theme_color_override("font_color", Color(0.94, 0.95, 0.92))
+			field.add_theme_color_override("font_placeholder_color", Color(0.54, 0.61, 0.62))
+			var field_style := StyleBoxFlat.new()
+			field_style.bg_color = Color(0.025, 0.045, 0.052, 1.0)
+			field_style.border_color = Color(0.25, 0.34, 0.36, 1.0)
+			field_style.set_border_width_all(1)
+			field_style.set_corner_radius_all(5)
+			field_style.content_margin_left = 9
+			field_style.content_margin_right = 9
+			field.add_theme_stylebox_override("normal", field_style)
+	for control in content_box.find_children("*", "CheckButton", true, false):
+		var toggle := control as CheckButton
+		if toggle != null:
+			toggle.add_theme_font_size_override("font_size", 12 if compact_layout else 14)
+			toggle.add_theme_color_override("font_color", Color(0.85, 0.89, 0.88))
 
 
 func _build_battle_selection_page() -> void:
@@ -453,19 +515,32 @@ func _build_main_menu_page() -> void:
 	root.add_child(status)
 
 func _add_heading(value: String) -> void:
+	var heading_panel := PanelContainer.new()
+	heading_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var heading_style := StyleBoxFlat.new()
+	heading_style.bg_color = Color(0.075, 0.105, 0.115, 1.0)
+	heading_style.border_color = Color(0.72, 0.33, 0.13, 0.9)
+	heading_style.border_width_left = 3
+	heading_style.set_corner_radius_all(5)
+	heading_style.content_margin_left = 10
+	heading_style.content_margin_right = 8
+	heading_style.content_margin_top = 7
+	heading_style.content_margin_bottom = 7
+	heading_panel.add_theme_stylebox_override("panel", heading_style)
+	content_box.add_child(heading_panel)
 	var label := Label.new()
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 18 if compact_layout else 22)
+	label.add_theme_font_size_override("font_size", 16 if compact_layout else 20)
 	label.add_theme_color_override("font_color", ACCENT)
-	content_box.add_child(label)
+	heading_panel.add_child(label)
 
 func _add_text(value: String) -> void:
 	var label := Label.new()
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.add_theme_font_size_override("font_size", 13 if compact_layout else 16)
+	label.add_theme_font_size_override("font_size", 12 if compact_layout else 15)
 	label.add_theme_color_override("font_color", Color(0.86, 0.89, 0.89))
 	content_box.add_child(label)
 
