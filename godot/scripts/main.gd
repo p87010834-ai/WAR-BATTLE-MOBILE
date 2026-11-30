@@ -158,36 +158,36 @@ func _build_world() -> void:
 	sky.sky_material = sky_material
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.38, 0.43, 0.39)
-	env.ambient_light_energy = 0.82
+	env.ambient_light_color = Color(0.43, 0.47, 0.43)
+	env.ambient_light_energy = 0.9
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.05
-	env.fog_enabled = true
-	env.fog_light_color = Color(0.37, 0.44, 0.42)
-	env.fog_density = 0.0018
+	env.tonemap_exposure = 1.0
+	env.adjustment_enabled = true
+	env.adjustment_brightness = 1.025
+	env.adjustment_contrast = 1.12
+	env.adjustment_saturation = 1.10
+env.fog_enabled = true
+	env.fog_light_color = Color(0.43, 0.49, 0.47)
+	env.fog_density = 0.00135
 	env.glow_enabled = true
-	env.glow_intensity = 0.28
-	env.glow_strength = 0.38
-	env.ssao_enabled = true
-	env.ssao_radius = 1.6
-	env.ssao_intensity = 1.35
-	env.ssao_power = 1.25
-	env.ssil_enabled = true
-	env.ssil_radius = 3.0
-	env.ssil_intensity = 0.55
+	env.glow_intensity = 0.22
+	env.glow_strength = 0.32
+	env.glow_bloom = 0.08
+	env.ssao_enabled = false
+	env.ssil_enabled = false
 	world_env.environment = env
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.25
+	sun.light_energy = 1.32
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 115.0
 	sun.directional_shadow_fade_start = 0.82
-	sun.shadow_bias = 0.035
-	sun.shadow_normal_bias = 1.1
+	sun.shadow_bias = 0.025
+	sun.shadow_normal_bias = 0.8
 	add_child(sun)
 
 	var ground := StaticBody3D.new()
