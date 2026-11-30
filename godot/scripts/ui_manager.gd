@@ -13,7 +13,7 @@ var local_data_path := "user://interface_data.cfg"
 
 const ACCENT := Color(1.0, 0.58, 0.22)
 const PAGES := [
-	"Главное меню", "Ангар", "Профиль", "Миссии", "Достижения",
+	"Главное меню", "Выбор боя", "Ангар", "Профиль", "Миссии", "Достижения",
 	"Друзья", "Отряды", "Кланы", "Магазин", "Боевой пропуск",
 	"Рейтинг", "События", "Обучение", "Повторы", "Настройки",
 	"Управление", "Графика", "Звук", "Интерфейс", "Аккаунт", "Безопасность",
@@ -185,6 +185,8 @@ func _open_page(page: String) -> void:
 	match page:
 		"Главное меню":
 			_build_main_menu_page()
+		"Выбор боя":
+			_build_battle_selection_page()
 		"Ангар":
 			_build_hangar_page()
 		"Профиль":
@@ -235,6 +237,58 @@ func _open_page(page: String) -> void:
 		"Боевой пропуск":
 			_build_season_page()
 
+
+func _build_battle_selection_page() -> void:
+	_add_heading("ПОДБОР БОЯ")
+	_add_text("Настройте локальный тестовый матч. Выбор сохраняется на устройстве и применяется при запуске новой сцены.")
+	if not is_instance_valid(game_manager):
+		_add_text("Игровой менеджер недоступен.")
+		return
+	var config := ConfigFile.new()
+	config.load("user://match_config.cfg")
+	var battle_type := OptionButton.new()
+	battle_type.add_item("Объединённый бой — танки, авиация и флот", 0)
+	battle_type.add_item("Танковое сражение", 1)
+	battle_type.add_item("Воздушное сражение", 2)
+	battle_type.add_item("Морское сражение", 3)
+	var saved_type := int(config.get_value("match", "battle_type", 0))
+	battle_type.select(clampi(saved_type, 0, 3))
+	content_box.add_child(battle_type)
+	_add_text("ТИП СРАЖЕНИЯ")
+	var mode := OptionButton.new()
+	mode.add_item("Захват контрольных точек", 0)
+	mode.add_item("Командная схватка", 1)
+	mode.select(clampi(int(config.get_value("match", "game_mode", 0)), 0, 1))
+	content_box.add_child(mode)
+	_add_text("РАЗМЕР КОМАНДЫ")
+	var team_size := OptionButton.new()
+	for size in range(1, 11):
+		team_size.add_item("%d на %d" % [size, size], size)
+	var saved_size := clampi(int(config.get_value("match", "team_size", 3)), 1, 10)
+	team_size.select(saved_size - 1)
+	content_box.add_child(team_size)
+	_add_text("КАРТА")
+	var map_choice := OptionButton.new()
+	map_choice.add_item("Тестовый полигон — единственная доступная карта", 0)
+	map_choice.select(0)
+	map_choice.disabled = true
+	content_box.add_child(map_choice)
+	_add_text("Сетевой матчмейкинг, выбор других карт и реальные серверные комнаты ещё не подключены. Все параметры ниже работают в локальном тестовом бою с ботами.")
+	_add_action("ПРИМЕНИТЬ И НАЧАТЬ БОЙ", func():
+		var save := ConfigFile.new()
+		save.set_value("match", "battle_type", battle_type.selected)
+		save.set_value("match", "game_mode", mode.selected)
+		save.set_value("match", "team_size", team_size.get_item_id(team_size.selected))
+		save.set_value("match", "map_id", 0)
+		var err := save.save("user://match_config.cfg")
+		if err != OK:
+			_add_text("Не удалось сохранить параметры боя: %s" % error_string(err))
+			return
+		get_tree().paused = false
+		get_tree().reload_current_scene()
+	)
+	_add_action("НАЗАД В ГЛАВНОЕ МЕНЮ", _open_page.bind("Главное меню"))
+
 func _build_main_menu_page() -> void:
 	_add_heading("ЦЕНТР КОМАНДОВАНИЯ")
 	_add_text("WAR BATTLE MOBILE")
@@ -245,6 +299,7 @@ func _build_main_menu_page() -> void:
 	else:
 		_add_text("Профиль загружается…")
 	_add_action("ПРОДОЛЖИТЬ СРАЖЕНИЕ", _hide_menu)
+	_add_action("ВЫБРАТЬ РЕЖИМ И БОЙ", _open_page.bind("Выбор боя"))
 	_add_action("ОТКРЫТЬ АНГАР", _open_page.bind("Ангар"))
 	_add_action("ПРОФИЛЬ И ПРОГРЕСС", _open_page.bind("Профиль"))
 	_add_action("НАСТРОЙКИ И ГРАФИКА", _open_page.bind("Настройки"))
