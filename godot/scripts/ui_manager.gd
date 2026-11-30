@@ -455,6 +455,73 @@ func _build_security_page() -> void:
 	_add_text("Голосовой чат не предусмотрен. Текстовый онлайн-чат появится только после реализации серверной инфраструктуры.")
 
 
+
+func _hangar_paint_options() -> Array[Dictionary]:
+	return [
+		{"id": "olive", "name": "ОЛИВКОВЫЙ", "color": Color(0.20, 0.27, 0.18)},
+		{"id": "desert", "name": "ПЕСОЧНЫЙ", "color": Color(0.53, 0.43, 0.28)},
+		{"id": "winter", "name": "ЗИМНИЙ СВЕТЛЫЙ", "color": Color(0.66, 0.70, 0.68)},
+		{"id": "navy", "name": "МОРСКОЙ СИНИЙ", "color": Color(0.18, 0.29, 0.38)}
+	]
+
+func _hangar_paint_color(paint_id: String) -> Color:
+	for option in _hangar_paint_options():
+		if str(option.id) == paint_id:
+			return option.color
+	return Color(0.20, 0.27, 0.18)
+
+func _apply_hangar_paint(vehicle: Node, paint_id: String) -> void:
+	if is_instance_valid(vehicle) and vehicle.has_method("apply_hangar_paint"):
+		vehicle.apply_hangar_paint(_hangar_paint_color(paint_id))
+
+func _apply_paint_to_current_fleet(vehicle_class: String, paint_id: String) -> void:
+	if not is_instance_valid(game_manager):
+		return
+	if vehicle_class == "tank":
+		if is_instance_valid(game_manager.player):
+			_apply_hangar_paint(game_manager.player, paint_id)
+		for vehicle in game_manager.allies:
+			_apply_hangar_paint(vehicle, paint_id)
+	elif vehicle_class == "aircraft":
+		for vehicle in game_manager.allied_aircraft:
+			_apply_hangar_paint(vehicle, paint_id)
+	elif vehicle_class == "ship":
+		for vehicle in game_manager.allied_ships:
+			_apply_hangar_paint(vehicle, paint_id)
+
+func _build_hangar_paint_controls(vehicle_class: String) -> void:
+	_add_heading("ОКРАСКА ТЕХНИКИ")
+	var selected_paint := str(local_data.get_value("hangar_paint", vehicle_class, "olive"))
+	var paint_selector := OptionButton.new()
+	for option in _hangar_paint_options():
+		paint_selector.add_item(str(option.name))
+	paint_selector.select( maxi(0, _hangar_paint_options().find_custom(func(option): return str(option.id) == selected_paint)) )
+	paint_selector.custom_minimum_size.y = 42
+	content_box.add_child(paint_selector)
+	_add_text("Окраска применяется к модели осмотра и союзной технике текущего класса. Выбор сохраняется локально.")
+	paint_selector.item_selected.connect(func(index: int):
+		var options := _hangar_paint_options()
+		var paint_id := str(options[index].id)
+		local_data.set_value("hangar_paint", vehicle_class, paint_id)
+		_save_local_data()
+		_apply_hangar_paint(hangar_preview_model, paint_id)
+		_apply_paint_to_current_fleet(vehicle_class, paint_id)
+	)
+	var apply_button := Button.new()
+	apply_button.text = "ПРИМЕНИТЬ ОКРАСКУ"
+	apply_button.custom_minimum_size.y = 42
+	_style_button(apply_button, Color(0.43, 0.20, 0.08, 1))
+	content_box.add_child(apply_button)
+	apply_button.pressed.connect(func():
+		var options := _hangar_paint_options()
+		var paint_id := str(options[paint_selector.selected].id)
+		local_data.set_value("hangar_paint", vehicle_class, paint_id)
+		_save_local_data()
+		_apply_hangar_paint(hangar_preview_model, paint_id)
+		_apply_paint_to_current_fleet(vehicle_class, paint_id)
+		_add_text("Окраска применена и сохранена.")
+	)
+
 func _build_hangar_page() -> void:
 	_add_heading("АНГАР / ТЕХНИЧЕСКИЙ ЦЕНТР")
 	if not is_instance_valid(game_manager):
@@ -501,6 +568,7 @@ func _build_hangar_page() -> void:
 		_open_page("Ангар")
 	)
 	_open_hangar_details(hangar_preview_class)
+	_build_hangar_paint_controls(hangar_preview_class)
 	_add_heading("ПАРК ТЕХНИКИ")
 	for item in WbmVehicleCatalog.get_all():
 		var vehicle_class := str(item.get("class", "tank"))
@@ -617,6 +685,8 @@ func _create_hangar_preview(vehicle_class: String) -> void:
 			(model as WbmTank).is_player = true
 	model.position = Vector3.ZERO
 	stage.add_child(model)
+	var saved_paint := str(local_data.get_value("hangar_paint", vehicle_class, "olive"))
+	_apply_hangar_paint(model, saved_paint)
 	model.remove_from_group("combat_vehicles")
 	model.remove_from_group("naval_vehicles")
 	model.set_process(false)
