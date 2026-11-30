@@ -41,6 +41,7 @@ func _ready() -> void:
 	profile.load_profile()
 	settings.load_settings()
 	settings.apply_audio()
+	settings.apply_graphics()
 	audio_manager = WbmAudioManager.new()
 	audio_manager.name = "AudioManager"
 	add_child(audio_manager)
