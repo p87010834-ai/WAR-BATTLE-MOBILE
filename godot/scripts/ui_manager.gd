@@ -662,116 +662,198 @@ func _build_hangar_paint_controls(vehicle_class: String) -> void:
 	)
 
 func _build_hangar_page() -> void:
-	_add_heading("АНГАР / ТЕХНИЧЕСКИЙ ЦЕНТР")
 	if not is_instance_valid(game_manager):
+		_add_heading("АНГАР / ТЕХНИЧЕСКИЙ ЦЕНТР")
 		_add_text("Игровая сессия ещё не готова.")
 		return
 	var level := int(game_manager.profile.account_level)
-	_add_text("УРОВЕНЬ КОМАНДИРА: %d / 100" % level)
-	_add_text("Осмотрите трёхмерную модель, изучите характеристики и выберите доступную союзную машину для управления в бою.")
+	hangar_preview_class = str(local_data.get_value("hangar", "preview_class", hangar_preview_class))
+	if not ["tank", "aircraft", "ship"].has(hangar_preview_class):
+		hangar_preview_class = "tank"
+
+	# Original WBM hangar: a vehicle showcase with a compact tactical data rail.
+	var hero := PanelContainer.new()
+	var hero_style := StyleBoxFlat.new()
+	hero_style.bg_color = Color(0.035, 0.055, 0.065, 1.0)
+	hero_style.border_color = Color(0.82, 0.36, 0.13, 1.0)
+	hero_style.set_border_width_all(2)
+	hero_style.set_corner_radius_all(10)
+	hero_style.content_margin_left = 10
+	hero_style.content_margin_right = 10
+	hero_style.content_margin_top = 10
+	hero_style.content_margin_bottom = 10
+	hero.add_theme_stylebox_override("panel", hero_style)
+	hero.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content_box.add_child(hero)
+	var hero_column := VBoxContainer.new()
+	hero_column.add_theme_constant_override("separation", 8)
+	hero.add_child(hero_column)
+
+	var heading_row := HBoxContainer.new()
+	hero_column.add_child(heading_row)
+	var heading := Label.new()
+	heading.text = "АНГАР  /  ПАРК БОЕВОЙ ТЕХНИКИ"
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_theme_font_size_override("font_size", 15 if compact_layout else 19)
+	heading.add_theme_color_override("font_color", ACCENT)
+	heading_row.add_child(heading)
+	var level_tag := Label.new()
+	level_tag.text = "УР. %d / 100" % level
+	level_tag.add_theme_font_size_override("font_size", 11)
+	level_tag.add_theme_color_override("font_color", Color(0.77, 0.84, 0.83))
+	heading_row.add_child(level_tag)
+
 	var preview_frame := PanelContainer.new()
-	preview_frame.custom_minimum_size = Vector2(0, 245 if compact_layout else 330)
-	var frame_style := StyleBoxFlat.new()
-	frame_style.bg_color = Color(0.018, 0.032, 0.04, 1)
-	frame_style.border_color = Color(0.75, 0.34, 0.12, 1)
-	frame_style.set_border_width_all(1)
-	frame_style.set_corner_radius_all(8)
-	preview_frame.add_theme_stylebox_override("panel", frame_style)
-	content_box.add_child(preview_frame)
+	preview_frame.custom_minimum_size = Vector2(0, 270 if compact_layout else 390)
+	preview_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var preview_style := StyleBoxFlat.new()
+	preview_style.bg_color = Color(0.012, 0.024, 0.032, 1.0)
+	preview_style.border_color = Color(0.22, 0.31, 0.34, 1.0)
+	preview_style.set_border_width_all(1)
+	preview_style.set_corner_radius_all(7)
+	preview_frame.add_theme_stylebox_override("panel", preview_style)
+	hero_column.add_child(preview_frame)
 	var viewport_container := SubViewportContainer.new()
 	viewport_container.stretch = true
 	viewport_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	viewport_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	preview_frame.add_child(viewport_container)
 	hangar_preview_viewport = SubViewport.new()
-	hangar_preview_viewport.size = Vector2i(800, 420)
+	hangar_preview_viewport.size = Vector2i(1000, 560)
 	hangar_preview_viewport.own_world_3d = true
 	hangar_preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport_container.add_child(hangar_preview_viewport)
-	hangar_preview_class = str(local_data.get_value("hangar", "preview_class", "tank"))
-	if WbmVehicleCatalog.get_all().all(func(entry): return str(entry.get("class", "")) != hangar_preview_class):
-		hangar_preview_class = "tank"
 	_create_hangar_preview(hangar_preview_class)
-	var selector := OptionButton.new()
-	selector.add_item("Средний танк", 0)
-	selector.add_item("Истребитель", 1)
-	selector.add_item("Эсминец", 2)
-	selector.select({"tank": 0, "aircraft": 1, "ship": 2}.get(hangar_preview_class, 0))
-	selector.custom_minimum_size.y = 42
-	content_box.add_child(selector)
-	selector.item_selected.connect(func(index: int):
-		var classes := ["tank", "aircraft", "ship"]
-		hangar_preview_class = classes[index]
-		local_data.set_value("hangar", "preview_class", hangar_preview_class)
-		_save_local_data()
-		_open_page("Ангар")
-	)
-	_open_hangar_details(hangar_preview_class)
-	_build_hangar_paint_controls(hangar_preview_class)
-	_add_heading("ПАРК ТЕХНИКИ")
-	for item in WbmVehicleCatalog.get_all():
-		var vehicle_class := str(item.get("class", "tank"))
-		var required_level := int(item.get("unlock_level", 1))
-		var unlocked := level >= required_level
-		var ready_now := _is_vehicle_class_ready(vehicle_class)
-		var is_selected := str(game_manager.current_vehicle_mode) == vehicle_class
-		var card := PanelContainer.new()
-		var card_style := StyleBoxFlat.new()
-		card_style.bg_color = Color(0.075, 0.095, 0.105, 1.0)
-		card_style.border_color = ACCENT if vehicle_class == hangar_preview_class else Color(0.22, 0.29, 0.31, 1.0)
-		card_style.set_border_width_all(2 if vehicle_class == hangar_preview_class else 1)
-		card_style.set_corner_radius_all(8)
-		card_style.content_margin_left = 10
-		card_style.content_margin_right = 10
-		card_style.content_margin_top = 9
-		card_style.content_margin_bottom = 9
-		card.add_theme_stylebox_override("panel", card_style)
-		content_box.add_child(card)
-		var card_content := VBoxContainer.new()
-		card_content.add_theme_constant_override("separation", 5)
-		card.add_child(card_content)
-		var title := Label.new()
-		title.text = str(item.get("name", "Техника")).to_upper()
-		title.add_theme_font_size_override("font_size", 17 if compact_layout else 20)
-		title.add_theme_color_override("font_color", ACCENT if vehicle_class == hangar_preview_class else Color(0.91, 0.93, 0.92))
-		card_content.add_child(title)
-		var class_label := Label.new()
-		class_label.text = _vehicle_class_description(vehicle_class)
-		class_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		class_label.add_theme_color_override("font_color", Color(0.70, 0.77, 0.78))
-		card_content.add_child(class_label)
-		var status_text := "ТРЕБУЕТСЯ УРОВЕНЬ %d" % required_level if not unlocked else ("УПРАВЛЯЕМАЯ МАШИНА" if is_selected else ("СОЮЗНАЯ МАШИНА ДОСТУПНА" if ready_now else "НЕТ ДОСТУПНОЙ СОЮЗНОЙ МАШИНЫ"))
-		var status_label := Label.new()
-		status_label.text = status_text
-		status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		status_label.add_theme_color_override("font_color", ACCENT if is_selected else Color(0.76, 0.82, 0.82))
-		card_content.add_child(status_label)
-		var actions := HBoxContainer.new()
-		card_content.add_child(actions)
-		var inspect_button := Button.new()
-		inspect_button.text = "ОСМОТР"
-		inspect_button.custom_minimum_size.y = 42
-		inspect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_style_button(inspect_button, Color(0.12, 0.19, 0.22, 1))
-		actions.add_child(inspect_button)
-		inspect_button.pressed.connect(func():
-			hangar_preview_class = vehicle_class
+
+	var vehicle_tabs := HBoxContainer.new()
+	vehicle_tabs.add_theme_constant_override("separation", 6)
+	hero_column.add_child(vehicle_tabs)
+	var classes := [
+		{"id": "tank", "label": "ТАНКИ"},
+		{"id": "aircraft", "label": "АВИАЦИЯ"},
+		{"id": "ship", "label": "ФЛОТ"}
+	]
+	for entry in classes:
+		var vehicle_class := str(entry.id)
+		var tab := Button.new()
+		tab.text = str(entry.label)
+		tab.custom_minimum_size = Vector2(0, 43)
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.focus_mode = Control.FOCUS_NONE
+		tab.add_theme_font_size_override("font_size", 11)
+		_style_button(tab, ACCENT.darkened(0.42) if vehicle_class == hangar_preview_class else Color(0.12, 0.18, 0.21, 1.0))
+		vehicle_tabs.add_child(tab)
+		tab.pressed.connect(func():
 			local_data.set_value("hangar", "preview_class", vehicle_class)
 			_save_local_data()
 			_open_page("Ангар")
 		)
-		var select_button := Button.new()
-		select_button.text = "УПРАВЛЯТЬ" if unlocked and ready_now else ("ЗАКРЫТО" if not unlocked else "НЕДОСТУПНО")
-		select_button.custom_minimum_size.y = 42
-		select_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		select_button.disabled = not unlocked or not ready_now or is_selected
-		_style_button(select_button, Color(0.46, 0.20, 0.08, 1))
-		actions.add_child(select_button)
-		if unlocked and ready_now and not is_selected:
-			select_button.pressed.connect(_select_hangar_vehicle.bind(vehicle_class))
-	_add_text("Осмотр доступен для всех моделей. Для управления в бою требуется открытая техника соответствующего класса и живая союзная единица.")
-	_add_text("Настройка вооружения, модулей и камуфляжа пока не влияет на боевые характеристики и не представлена как готовая функция.")
-	_add_action("ВЕРНУТЬСЯ В СРАЖЕНИЕ", _hide_menu)
+
+	var selected_item: Dictionary = {}
+	for item in WbmVehicleCatalog.get_all():
+		if str(item.get("class", "")) == hangar_preview_class:
+			selected_item = item
+			break
+	var model_name := str(selected_item.get("name", "БОЕВАЯ МАШИНА")).to_upper()
+	var data_strip := PanelContainer.new()
+	var strip_style := StyleBoxFlat.new()
+	strip_style.bg_color = Color(0.075, 0.105, 0.115, 1.0)
+	strip_style.set_corner_radius_all(6)
+	strip_style.content_margin_left = 10
+	strip_style.content_margin_right = 10
+	strip_style.content_margin_top = 8
+	strip_style.content_margin_bottom = 8
+	data_strip.add_theme_stylebox_override("panel", strip_style)
+	hero_column.add_child(data_strip)
+	var data_column := VBoxContainer.new()
+	data_column.add_theme_constant_override("separation", 3)
+	data_strip.add_child(data_column)
+	var name_label := Label.new()
+	name_label.text = model_name
+	name_label.add_theme_font_size_override("font_size", 18 if compact_layout else 22)
+	name_label.add_theme_color_override("font_color", Color(0.96, 0.95, 0.89))
+	data_column.add_child(name_label)
+	var role_label := Label.new()
+	role_label.text = _vehicle_class_description(hangar_preview_class)
+	role_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	role_label.add_theme_font_size_override("font_size", 10 if compact_layout else 12)
+	role_label.add_theme_color_override("font_color", Color(0.67, 0.76, 0.77))
+	data_column.add_child(role_label)
+	var ready_now := _is_vehicle_class_ready(hangar_preview_class)
+	var state_label := Label.new()
+	state_label.text = "● ДОСТУПНА В ТЕКУЩЕМ БОЮ" if ready_now else "○ НЕТ ЖИВОЙ СОЮЗНОЙ МАШИНЫ ЭТОГО КЛАССА"
+	state_label.add_theme_font_size_override("font_size", 10)
+	state_label.add_theme_color_override("font_color", Color(0.42, 0.83, 0.59) if ready_now else Color(0.91, 0.66, 0.39))
+	data_column.add_child(state_label)
+
+	var primary_actions := HBoxContainer.new()
+	primary_actions.add_theme_constant_override("separation", 7)
+	hero_column.add_child(primary_actions)
+	var manage_button := Button.new()
+	manage_button.text = "ВЫБРАТЬ ДЛЯ БОЯ"
+	manage_button.custom_minimum_size = Vector2(0, 48)
+	manage_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	manage_button.disabled = not ready_now or str(game_manager.current_vehicle_mode) == hangar_preview_class
+	_style_button(manage_button, Color(0.76, 0.31, 0.10, 1.0))
+	primary_actions.add_child(manage_button)
+	manage_button.pressed.connect(_select_hangar_vehicle.bind(hangar_preview_class))
+	var back_button := Button.new()
+	back_button.text = "В БОЙ"
+	back_button.custom_minimum_size = Vector2(90, 48)
+	_style_button(back_button, Color(0.14, 0.21, 0.23, 1.0))
+	primary_actions.add_child(back_button)
+	back_button.pressed.connect(_hide_menu)
+
+	_open_hangar_details(hangar_preview_class)
+	_build_hangar_paint_controls(hangar_preview_class)
+
+	_add_heading("ДОСТУПНЫЕ МАШИНЫ")
+	var catalog_grid := GridContainer.new()
+	catalog_grid.columns = 1 if compact_layout else 2
+	catalog_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	catalog_grid.add_theme_constant_override("h_separation", 8)
+	catalog_grid.add_theme_constant_override("v_separation", 8)
+	content_box.add_child(catalog_grid)
+	for item in WbmVehicleCatalog.get_all():
+		var vehicle_class := str(item.get("class", "tank"))
+		var required_level := int(item.get("unlock_level", 1))
+		var unlocked := level >= required_level
+		var card := PanelContainer.new()
+		var card_style := StyleBoxFlat.new()
+		card_style.bg_color = Color(0.065, 0.09, 0.10, 1.0)
+		card_style.border_color = ACCENT if vehicle_class == hangar_preview_class else Color(0.20, 0.28, 0.30, 1.0)
+		card_style.set_border_width_all(2 if vehicle_class == hangar_preview_class else 1)
+		card_style.set_corner_radius_all(7)
+		card_style.content_margin_left = 9
+		card_style.content_margin_right = 9
+		card_style.content_margin_top = 8
+		card_style.content_margin_bottom = 8
+		card.add_theme_stylebox_override("panel", card_style)
+		catalog_grid.add_child(card)
+		var card_body := VBoxContainer.new()
+		card_body.add_theme_constant_override("separation", 5)
+		card.add_child(card_body)
+		var card_title := Label.new()
+		card_title.text = str(item.get("name", "Техника")).to_upper()
+		card_title.add_theme_font_size_override("font_size", 14)
+		card_title.add_theme_color_override("font_color", ACCENT if vehicle_class == hangar_preview_class else Color(0.91, 0.93, 0.92))
+		card_body.add_child(card_title)
+		var unlock_label := Label.new()
+		unlock_label.text = "ОТКРЫТА" if unlocked else "ТРЕБУЕТСЯ УРОВЕНЬ %d" % required_level
+		unlock_label.add_theme_font_size_override("font_size", 10)
+		unlock_label.add_theme_color_override("font_color", Color(0.52, 0.82, 0.62) if unlocked else Color(0.88, 0.63, 0.38))
+		card_body.add_child(unlock_label)
+		var inspect := Button.new()
+		inspect.text = "ОСМОТРЕТЬ"
+		inspect.custom_minimum_size.y = 38
+		_style_button(inspect, Color(0.12, 0.19, 0.22, 1.0))
+		card_body.add_child(inspect)
+		inspect.pressed.connect(func():
+			local_data.set_value("hangar", "preview_class", vehicle_class)
+			_save_local_data()
+			_open_page("Ангар")
+		)
+	_add_text("Примечание: окраска меняет базовый цвет модели. Настройка вооружения, модулей и камуфляжных текстур пока не влияет на характеристики боя.")
 
 func _create_hangar_preview(vehicle_class: String) -> void:
 	if not is_instance_valid(hangar_preview_viewport):
