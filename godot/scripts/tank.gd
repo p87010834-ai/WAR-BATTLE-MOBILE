@@ -162,7 +162,7 @@ func _build_vehicle() -> void:
 				_add_box(self, Vector3(0.045, 0.10, 0.055), Vector3(side * 1.18, 1.88, bin_z + catch * 0.20), steel)
 	# Welded lifting eyes and tow shackles on the glacis.
 	for side in [-1.0, 1.0]:
-		_add_cylinder(self, 0.095, 0.12, Vector3(side * 1.12, 1.37, -2.30), Vector3(PI / 2.0, 0, 0), fitting_mat if is_instance_valid(fitting_mat) else steel, 10)
+		_add_cylinder(self, 0.095, 0.12, Vector3(side * 1.12, 1.37, -2.30), Vector3(PI / 2.0, 0, 0), steel, 10)
 		_add_box(self, Vector3(0.22, 0.10, 0.18), Vector3(side * 1.12, 1.31, -2.25), steel)
 	muzzle = Marker3D.new()
 	muzzle.position = Vector3(0, 0.43, -3.58)
