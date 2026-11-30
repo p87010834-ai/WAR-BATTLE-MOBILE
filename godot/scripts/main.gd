@@ -166,7 +166,7 @@ func _build_world() -> void:
 	env.adjustment_brightness = 1.025
 	env.adjustment_contrast = 1.12
 	env.adjustment_saturation = 1.10
-env.fog_enabled = true
+	env.fog_enabled = true
 	env.fog_light_color = Color(0.43, 0.49, 0.47)
 	env.fog_density = 0.00135
 	env.glow_enabled = true
