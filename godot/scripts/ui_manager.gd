@@ -348,10 +348,7 @@ func _polish_page_tree() -> void:
 			progress_fill.set_corner_radius_all(4)
 			progress.add_theme_stylebox_override("background", progress_bg)
 			progress.add_theme_stylebox_override("fill", progress_fill)
-	for control in content_box.find_children("*", "Label", true, false):
-		var label := control as Label
-		if label != null:
-			label.add_theme_color_override("font_color", Color(0.86, 0.89, 0.88))
+
 
 
 func _refresh_navigation_state() -> void:
