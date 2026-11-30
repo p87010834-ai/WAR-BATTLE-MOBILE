@@ -393,6 +393,24 @@ func _build_aircraft() -> void:
 			_air_cylinder(0.055, 0.035, Vector3(side * (1.35 + float(port_index) * 0.34), -0.005, -1.02), Vector3(PI / 2.0, 0, 0), dark, 10)
 		_air_box(Vector3(0.32, 0.025, 0.22), Vector3(side * 0.82, 0.015, -0.38), marking)
 
+	# Airframe finish pass: access fasteners, panel joints and exhaust heat shields.
+	var panel_line := _air_material(Color(0.075, 0.09, 0.095), 0.35, 0.88)
+	var fastener := _air_material(Color(0.48, 0.51, 0.50), 0.82, 0.42)
+	for side in [-1.0, 1.0]:
+		# Fine segmented inspection panels along the wing roots.
+		for panel_index in range(4):
+			var px := side * (0.78 + float(panel_index) * 0.62)
+			_air_box(Vector3(0.025, 0.012, 0.42), Vector3(px, -0.002, -0.30), panel_line)
+			for fastener_index in range(3):
+				var fz := -0.44 + float(fastener_index) * 0.14
+				_air_cylinder(0.018, 0.018, Vector3(px + side * 0.12, 0.012, fz), Vector3.ZERO, fastener, 6)
+		# Exhaust heat-stain rings and protective service panels.
+		_air_cylinder(0.255, 0.055, Vector3(side * 2.45, -0.05, 2.08), Vector3(PI / 2.0, 0, 0), fastener, 18)
+		_air_box(Vector3(0.52, 0.035, 0.28), Vector3(side * 2.45, 0.18, 0.95), panel_line)
+	# Tailplane trim tabs and dorsal antenna base.
+	_air_box(Vector3(0.68, 0.035, 0.10), Vector3(0, 0.15, 2.77), fastener)
+	_air_box(Vector3(0.22, 0.08, 0.26), Vector3(0, 0.56, 1.40), panel_line)
+
 func _add_aircraft_scorch(impact: Vector3) -> void:
 	var mark := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
