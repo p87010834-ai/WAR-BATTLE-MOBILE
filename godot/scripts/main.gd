@@ -479,9 +479,13 @@ func _on_aircraft_destroyed(vehicle: WbmAircraft) -> void:
 	if vehicle.team == 1:
 		enemy_aircraft.erase(vehicle)
 		score += 1
+		if game_mode == 1:
+			team_score[0] += 1
 		_respawn_aircraft(1)
 	else:
 		allied_aircraft.erase(vehicle)
+		if game_mode == 1:
+			team_score[1] += 1
 		_respawn_aircraft(0)
 
 func _respawn_aircraft(faction: int) -> void:
@@ -579,6 +583,8 @@ func _on_capture_point_captured(team: int) -> void:
 func _on_tank_destroyed(tank: WbmTank) -> void:
 	# The player's tank remains the persistent player vehicle while another vehicle is controlled.
 	if tank == player:
+		if game_mode == 1:
+			team_score[1] += 1
 		_respawn_player()
 	elif tank.team == 1:
 		enemies.erase(tank)
@@ -589,6 +595,8 @@ func _on_tank_destroyed(tank: WbmTank) -> void:
 		_respawn_bot(1)
 	else:
 		allies.erase(tank)
+		if game_mode == 1:
+			team_score[1] += 1
 		_respawn_bot(0)
 
 func _respawn_player() -> void:
