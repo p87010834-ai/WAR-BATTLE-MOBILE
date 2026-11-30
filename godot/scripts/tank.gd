@@ -142,6 +142,28 @@ func _build_vehicle() -> void:
 	for bolt_index in range(12):
 		var bolt_angle: float = TAU * float(bolt_index) / 12.0
 		_add_cylinder(turret, 0.035, 0.045, Vector3(cos(bolt_angle) * 0.91, 0.20, sin(bolt_angle) * 0.91), Vector3(PI / 2.0, 0, 0), steel, 8)
+	# Production-detail pass: modular reactive armour tiles, tool clamps and tow fittings.
+	var era_mat := _make_material(Color(0.13, 0.18, 0.12) if team == 0 else Color(0.27, 0.12, 0.095), 0.28, 0.84)
+	var era_edge := _make_material(Color(0.28, 0.31, 0.25), 0.62, 0.58)
+	for side in [-1.0, 1.0]:
+		for row in range(2):
+			for tile in range(5):
+				var tile_z := -1.05 + float(tile) * 0.43
+				var tile_y := 1.76 + float(row) * 0.22
+				var tile_node := _add_box(self, Vector3(0.12, 0.19, 0.36), Vector3(side * 1.78, tile_y, tile_z), era_mat)
+				tile_node.rotation.z = side * -0.08
+				_add_box(self, Vector3(0.035, 0.025, 0.30), Vector3(side * 1.85, tile_y + 0.105, tile_z), era_edge)
+		# Rear stowage bins with lid seams and locking catches.
+		for bin_index in range(2):
+			var bin_z := 0.78 + float(bin_index) * 0.72
+			_add_box(self, Vector3(0.54, 0.42, 0.58), Vector3(side * 1.18, 1.72, bin_z), dark)
+			_add_box(self, Vector3(0.56, 0.045, 0.60), Vector3(side * 1.18, 1.95, bin_z), hull_material)
+			for catch in [-1.0, 1.0]:
+				_add_box(self, Vector3(0.045, 0.10, 0.055), Vector3(side * 1.18, 1.88, bin_z + catch * 0.20), steel)
+	# Welded lifting eyes and tow shackles on the glacis.
+	for side in [-1.0, 1.0]:
+		_add_cylinder(self, 0.095, 0.12, Vector3(side * 1.12, 1.37, -2.30), Vector3(PI / 2.0, 0, 0), fitting_mat if is_instance_valid(fitting_mat) else steel, 10)
+		_add_box(self, Vector3(0.22, 0.10, 0.18), Vector3(side * 1.12, 1.31, -2.25), steel)
 	muzzle = Marker3D.new()
 	muzzle.position = Vector3(0, 0.43, -3.58)
 	turret.add_child(muzzle)
