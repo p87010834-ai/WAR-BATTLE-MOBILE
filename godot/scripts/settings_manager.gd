@@ -38,3 +38,20 @@ func save_settings() -> void:
 
 func apply_audio() -> void:
 	AudioServer.set_bus_volume_linear(0, master_volume)
+
+
+func apply_graphics() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return
+	var viewport := tree.root
+	match graphics_quality:
+		0:
+			viewport.msaa_3d = Viewport.MSAA_DISABLED
+			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		1:
+			viewport.msaa_3d = Viewport.MSAA_2X
+			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+		2:
+			viewport.msaa_3d = Viewport.MSAA_4X
+			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
