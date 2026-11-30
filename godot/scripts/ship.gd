@@ -412,6 +412,27 @@ func _build_ship() -> void:
 			_ship_box(Vector3(0.22, 0.12, 0.52), Vector3(side * 1.72, 1.18, fairlead_z), steel)
 			_ship_cylinder(0.11, 0.10, Vector3(side * 1.80, 1.28, fairlead_z), Vector3(0, 0, PI / 2.0), dark, 12)
 
+	# Shipyard finish pass: non-slip deck zones, hatch coamings and mooring hardware.
+	var nonskid := _ship_material(Color(0.19, 0.22, 0.21), 0.08, 0.98)
+	var hatch_edge := _ship_material(Color(0.43, 0.45, 0.42), 0.78, 0.58)
+	for hatch_z in [-3.6, -1.4, 4.4, 6.2]:
+		_ship_box(Vector3(1.05, 0.025, 0.72), Vector3(0, 1.105, hatch_z), nonskid)
+		_ship_box(Vector3(1.10, 0.035, 0.045), Vector3(0, 1.13, hatch_z - 0.38), hatch_edge)
+		_ship_box(Vector3(1.10, 0.035, 0.045), Vector3(0, 1.13, hatch_z + 0.38), hatch_edge)
+		for side in [-1.0, 1.0]:
+			_ship_box(Vector3(0.045, 0.035, 0.72), Vector3(side * 0.53, 1.13, hatch_z), hatch_edge)
+	# Small deck service lockers and lashing cleats.
+	for side in [-1.0, 1.0]:
+		for locker_z in [-2.4, 1.0, 5.2]:
+			_ship_box(Vector3(0.48, 0.55, 0.62), Vector3(side * 1.48, 1.42, locker_z), dark)
+			_ship_box(Vector3(0.50, 0.055, 0.64), Vector3(side * 1.48, 1.72, locker_z), steel)
+			_ship_cylinder(0.045, 0.06, Vector3(side * 1.48, 1.50, locker_z - 0.22), Vector3(0, 0, PI / 2.0), hatch_edge, 8)
+	# Reinforced bow spray rail and stern towing bollard.
+	_ship_box(Vector3(0.08, 0.18, 3.6), Vector3(-1.92, 1.18, -6.4), hatch_edge)
+	_ship_box(Vector3(0.08, 0.18, 3.6), Vector3(1.92, 1.18, -6.4), hatch_edge)
+	_ship_cylinder(0.13, 0.30, Vector3(0, 1.34, 8.45), Vector3.ZERO, steel, 12)
+	_ship_box(Vector3(0.42, 0.08, 0.12), Vector3(0, 1.52, 8.45), hatch_edge)
+
 func _ship_material(color: Color, metal: float, rough: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
