@@ -445,7 +445,8 @@ func _build_ship() -> void:
 		for rung_index in range(7):
 			_ship_box(Vector3(0.16, 0.045, 0.055), Vector3(side * 1.34, 1.98 + rung_index * 0.18, 1.08), ladder_mat)
 		# Mast diagonal braces give the bridge silhouette more structure.
-		_ship_box(Vector3(0.055, 1.55, 0.055), Vector3(side * 0.42, 5.85, 2.0), ladder_mat).rotation.z = side * 0.34
+		var mast_brace := _ship_box(Vector3(0.055, 1.55, 0.055), Vector3(side * 0.42, 5.85, 2.0), ladder_mat)
+		mast_brace.rotation.z = side * 0.34
 		# Emergency life rings on the outer superstructure.
 		var ring_mat := _ship_material(Color(0.82, 0.34, 0.12), 0.04, 0.86)
 		_ship_cylinder(0.22, 0.10, Vector3(side * 1.38, 2.18, 3.35), Vector3(0, 0, PI / 2.0), ring_mat, 20)
