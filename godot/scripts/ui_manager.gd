@@ -273,7 +273,7 @@ func _build_battle_selection_page() -> void:
 	map_choice.select(0)
 	map_choice.disabled = true
 	content_box.add_child(map_choice)
-	_add_text("Сетевой матчмейкинг, выбор других карт и реальные серверные комнаты ещё не подключены. Все параметры ниже работают в локальном тестовом бою с ботами.")
+	_add_text("Авиационный и морской пресеты передают управление самолёту или кораблю; танки остаются ботами поддержки. Размер команды задаёт число танков-ботов на стороне противника и союзников. Сетевой матчмейкинг и другие карты пока не подключены.")
 	_add_action("ПРИМЕНИТЬ И НАЧАТЬ БОЙ", func():
 		var save := ConfigFile.new()
 		save.set_value("match", "battle_type", battle_type.selected)
