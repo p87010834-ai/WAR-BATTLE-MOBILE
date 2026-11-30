@@ -31,29 +31,54 @@ func _process(delta: float) -> void:
 				cloud.position.x = -110.0
 
 func _create_cloud_layer() -> void:
-	# Broad layered cloud banks instead of isolated shiny spheres.
-	for i in range(10):
+	# Broad low cumulus banks with a second, thinner high-altitude cloud layer.
+	for i in range(12):
 		var cloud := Node3D.new()
 		cloud.position = Vector3(randf_range(-110.0, 110.0), randf_range(42.0, 58.0), randf_range(-105.0, 105.0))
 		cloud.scale = Vector3(randf_range(1.0, 1.45), 1.0, randf_range(0.9, 1.35))
-		var puff_count := randi_range(7, 10)
+		var puff_count := randi_range(8, 12)
 		for j in range(puff_count):
 			var puff := MeshInstance3D.new()
 			var mesh := SphereMesh.new()
 			mesh.radius = randf_range(4.5, 8.5)
 			mesh.height = mesh.radius * randf_range(0.42, 0.62)
-			mesh.radial_segments = 20
-			mesh.rings = 12
+			mesh.radial_segments = 16
+			mesh.rings = 10
 			puff.mesh = mesh
-			puff.position = Vector3(randf_range(-8.0, 8.0), randf_range(-1.1, 1.1), randf_range(-6.5, 6.5))
+			puff.position = Vector3(randf_range(-10.0, 10.0), randf_range(-1.1, 1.1), randf_range(-8.0, 8.0))
+			puff.scale = Vector3(randf_range(1.0, 1.7), randf_range(0.55, 0.9), randf_range(0.9, 1.45))
 			var mat := StandardMaterial3D.new()
-			mat.albedo_color = Color(0.78, 0.81, 0.82) if i % 3 == 0 else Color(0.68, 0.73, 0.76)
+			mat.albedo_color = Color(0.86, 0.88, 0.89) if i % 3 == 0 else Color(0.66, 0.72, 0.77)
 			mat.roughness = 1.0
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 			mat.metallic = 0.0
 			puff.material_override = mat
 			cloud.add_child(puff)
 		add_child(cloud)
 		_clouds.append(cloud)
+
+	# High wispy cirrus streaks: elongated, softly lit and much thinner than cumulus.
+	for i in range(9):
+		var cirrus := Node3D.new()
+		cirrus.position = Vector3(randf_range(-105.0, 105.0), randf_range(66.0, 78.0), randf_range(-100.0, 100.0))
+		cirrus.rotation.y = randf_range(-0.45, 0.45)
+		for j in range(4):
+			var wisp := MeshInstance3D.new()
+			var wisp_mesh := SphereMesh.new()
+			wisp_mesh.radius = randf_range(3.0, 5.5)
+			wisp_mesh.height = 1.0
+			wisp_mesh.radial_segments = 12
+			wisp_mesh.rings = 6
+			wisp.mesh = wisp_mesh
+			wisp.scale = Vector3(randf_range(1.8, 3.2), 0.22, randf_range(0.65, 1.0))
+			wisp.position = Vector3(float(j) * randf_range(3.0, 4.5) - 6.0, randf_range(-0.25, 0.25), randf_range(-1.2, 1.2))
+			var wisp_mat := StandardMaterial3D.new()
+			wisp_mat.albedo_color = Color(0.76, 0.80, 0.85, 0.78)
+			wisp_mat.roughness = 1.0
+			wisp.material_override = wisp_mat
+			cirrus.add_child(wisp)
+		add_child(cirrus)
+		_clouds.append(cirrus)
 
 func _create_rain_system() -> void:
 	_rain = GPUParticles3D.new()
@@ -91,9 +116,9 @@ func _apply_weather() -> void:
 		_environment = environment_node.environment
 		_environment.fog_enabled = weather == Weather.FOG or weather == Weather.RAIN
 		if weather == Weather.FOG:
-			_environment.fog_density = 0.009 + intensity * 0.026
+			_environment.fog_density = 0.006 + intensity * 0.018
 		elif weather == Weather.RAIN:
-			_environment.fog_density = 0.002 + intensity * 0.008
+			_environment.fog_density = 0.002 + intensity * 0.006
 		else:
 			_environment.fog_density = 0.0018
 		if _sun:
@@ -105,4 +130,4 @@ func _apply_weather() -> void:
 			for puff in cloud.get_children():
 				if puff is MeshInstance3D and puff.material_override is StandardMaterial3D:
 					var cloud_mat := puff.material_override as StandardMaterial3D
-					cloud_mat.albedo_color = Color(0.72, 0.76, 0.78, 0.72) if weather == Weather.CLEAR else Color(0.43, 0.49, 0.55, 0.84)
+					cloud_mat.albedo_color = Color(0.84, 0.87, 0.89, 1.0) if weather == Weather.CLEAR else Color(0.40, 0.47, 0.55, 1.0)
