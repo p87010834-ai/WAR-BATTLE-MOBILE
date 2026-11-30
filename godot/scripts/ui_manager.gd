@@ -10,6 +10,9 @@ var current_page := "Главное меню"
 var compact_layout := false
 var local_data := ConfigFile.new()
 var local_data_path := "user://interface_data.cfg"
+var hangar_preview_model: Node3D
+var hangar_preview_viewport: SubViewport
+var hangar_preview_class := "tank"
 
 const ACCENT := Color(1.0, 0.58, 0.22)
 const PAGES := [
@@ -27,6 +30,11 @@ func _ready() -> void:
 	compact_layout = get_viewport().get_visible_rect().size.x < 760.0
 	local_data.load(local_data_path)
 	_build_interface()
+
+
+func _process(delta: float) -> void:
+	if is_instance_valid(hangar_preview_model) and overlay.visible and current_page == "Ангар":
+		hangar_preview_model.rotate_y(delta * 0.28)
 
 func _build_interface() -> void:
 	var open_button := Button.new()
@@ -446,26 +454,66 @@ func _build_security_page() -> void:
 	_add_text("Важно: эти серверные меры ещё не подключены; локальный фильтр текста не является полноценной защитой.")
 	_add_text("Голосовой чат не предусмотрен. Текстовый онлайн-чат появится только после реализации серверной инфраструктуры.")
 
+
 func _build_hangar_page() -> void:
-	_add_heading("АНГАР / ПАРК ТЕХНИКИ")
+	_add_heading("АНГАР / ТЕХНИЧЕСКИЙ ЦЕНТР")
 	if not is_instance_valid(game_manager):
 		_add_text("Игровая сессия ещё не готова.")
 		return
 	var level := int(game_manager.profile.account_level)
-	var selected := str(game_manager.current_vehicle_mode)
-	_add_text("Уровень командира: %d / 100" % level)
-	_add_text("Выберите боевую машину. Открытая техника доступна для выбора, если союзная единица этого класса жива.")
+	_add_text("УРОВЕНЬ КОМАНДИРА: %d / 100" % level)
+	_add_text("Осмотрите трёхмерную модель, изучите характеристики и выберите доступную союзную машину для управления в бою.")
+	var preview_frame := PanelContainer.new()
+	preview_frame.custom_minimum_size = Vector2(0, 245 if compact_layout else 330)
+	var frame_style := StyleBoxFlat.new()
+	frame_style.bg_color = Color(0.018, 0.032, 0.04, 1)
+	frame_style.border_color = Color(0.75, 0.34, 0.12, 1)
+	frame_style.set_border_width_all(1)
+	frame_style.set_corner_radius_all(8)
+	preview_frame.add_theme_stylebox_override("panel", frame_style)
+	content_box.add_child(preview_frame)
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.stretch = true
+	viewport_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	viewport_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preview_frame.add_child(viewport_container)
+	hangar_preview_viewport = SubViewport.new()
+	hangar_preview_viewport.size = Vector2i(800, 420)
+	hangar_preview_viewport.own_world_3d = true
+	hangar_preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport_container.add_child(hangar_preview_viewport)
+	hangar_preview_class = str(local_data.get_value("hangar", "preview_class", "tank"))
+	if WbmVehicleCatalog.get_all().all(func(entry): return str(entry.get("class", "")) != hangar_preview_class):
+		hangar_preview_class = "tank"
+	_create_hangar_preview(hangar_preview_class)
+	var selector := OptionButton.new()
+	selector.add_item("Средний танк", 0)
+	selector.add_item("Истребитель", 1)
+	selector.add_item("Эсминец", 2)
+	selector.select({"tank": 0, "aircraft": 1, "ship": 2}.get(hangar_preview_class, 0))
+	selector.custom_minimum_size.y = 42
+	content_box.add_child(selector)
+	selector.item_selected.connect(func(index: int):
+		var classes := ["tank", "aircraft", "ship"]
+		hangar_preview_class = classes[index]
+		local_data.set_value("hangar", "preview_class", hangar_preview_class)
+		_save_local_data()
+		_create_hangar_preview(hangar_preview_class)
+		_open_hangar_details(hangar_preview_class)
+	)
+	_open_hangar_details(hangar_preview_class)
+	_add_heading("ПАРК ТЕХНИКИ")
 	for item in WbmVehicleCatalog.get_all():
 		var vehicle_class := str(item.get("class", "tank"))
 		var required_level := int(item.get("unlock_level", 1))
 		var unlocked := level >= required_level
 		var ready_now := _is_vehicle_class_ready(vehicle_class)
-		var is_selected := selected == vehicle_class
+		var is_selected := str(game_manager.current_vehicle_mode) == vehicle_class
 		var card := PanelContainer.new()
 		var card_style := StyleBoxFlat.new()
 		card_style.bg_color = Color(0.075, 0.095, 0.105, 1.0)
-		card_style.border_color = ACCENT if is_selected else Color(0.22, 0.29, 0.31, 1.0)
-		card_style.set_border_width_all(2 if is_selected else 1)
+		card_style.border_color = ACCENT if vehicle_class == hangar_preview_class else Color(0.22, 0.29, 0.31, 1.0)
+		card_style.set_border_width_all(2 if vehicle_class == hangar_preview_class else 1)
 		card_style.set_corner_radius_all(8)
 		card_style.content_margin_left = 10
 		card_style.content_margin_right = 10
@@ -479,41 +527,136 @@ func _build_hangar_page() -> void:
 		var title := Label.new()
 		title.text = str(item.get("name", "Техника")).to_upper()
 		title.add_theme_font_size_override("font_size", 17 if compact_layout else 20)
-		title.add_theme_color_override("font_color", ACCENT if is_selected else Color(0.91, 0.93, 0.92))
+		title.add_theme_color_override("font_color", ACCENT if vehicle_class == hangar_preview_class else Color(0.91, 0.93, 0.92))
 		card_content.add_child(title)
 		var class_label := Label.new()
 		class_label.text = _vehicle_class_description(vehicle_class)
+		class_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		class_label.add_theme_color_override("font_color", Color(0.70, 0.77, 0.78))
 		card_content.add_child(class_label)
-		var role_label := Label.new()
-		role_label.text = "РОЛЬ: %s" % str(item.get("role", "Поддержка"))
-		role_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		card_content.add_child(role_label)
-		var status_text := ""
-		if not unlocked:
-			status_text = "ЗАКРЫТО • требуется уровень %d" % required_level
-		elif is_selected:
-			status_text = "ВЫБРАНО • управление передано этому классу"
-		elif ready_now:
-			status_text = "ГОТОВО К БОЮ • союзная техника доступна"
-		else:
-			status_text = "ОЖИДАНИЕ • союзная техника уничтожена или отсутствует"
+		var status_text := "ТРЕБУЕТСЯ УРОВЕНЬ %d" % required_level if not unlocked else ("УПРАВЛЯЕМАЯ МАШИНА" if is_selected else ("СОЮЗНАЯ МАШИНА ДОСТУПНА" if ready_now else "НЕТ ДОСТУПНОЙ СОЮЗНОЙ МАШИНЫ"))
 		var status_label := Label.new()
 		status_label.text = status_text
 		status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		status_label.add_theme_color_override("font_color", ACCENT if is_selected else Color(0.76, 0.82, 0.82))
 		card_content.add_child(status_label)
+		var actions := HBoxContainer.new()
+		card_content.add_child(actions)
+		var inspect_button := Button.new()
+		inspect_button.text = "ОСМОТР"
+		inspect_button.custom_minimum_size.y = 42
+		inspect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_style_button(inspect_button, Color(0.12, 0.19, 0.22, 1))
+		actions.add_child(inspect_button)
+		inspect_button.pressed.connect(func():
+			hangar_preview_class = vehicle_class
+			local_data.set_value("hangar", "preview_class", vehicle_class)
+			_save_local_data()
+			_open_page("Ангар")
+		)
 		var select_button := Button.new()
-		select_button.text = "ТЕКУЩАЯ ТЕХНИКА" if is_selected else ("ВЫБРАТЬ ТЕХНИКУ" if unlocked and ready_now else ("ЗАКРЫТО" if not unlocked else "НЕДОСТУПНО"))
+		select_button.text = "УПРАВЛЯТЬ" if unlocked and ready_now else ("ЗАКРЫТО" if not unlocked else "НЕДОСТУПНО")
 		select_button.custom_minimum_size.y = 42
 		select_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		select_button.disabled = not unlocked or not ready_now or is_selected
 		_style_button(select_button, Color(0.46, 0.20, 0.08, 1))
-		card_content.add_child(select_button)
+		actions.add_child(select_button)
 		if unlocked and ready_now and not is_selected:
 			select_button.pressed.connect(_select_hangar_vehicle.bind(vehicle_class))
-	_add_text("Переключение меняет управляемую союзную единицу в текущем тестовом бою. Каталог пока содержит по одному демонстрационному классу каждой категории.")
+	_add_text("Осмотр доступен для всех моделей. Для управления в бою требуется открытая техника соответствующего класса и живая союзная единица.")
+	_add_text("Настройка вооружения, модулей и камуфляжа пока не влияет на боевые характеристики и не представлена как готовая функция.")
 	_add_action("ВЕРНУТЬСЯ В СРАЖЕНИЕ", _hide_menu)
+
+func _create_hangar_preview(vehicle_class: String) -> void:
+	if not is_instance_valid(hangar_preview_viewport):
+		return
+	for child in hangar_preview_viewport.get_children():
+		child.queue_free()
+	var stage := Node3D.new()
+	hangar_preview_viewport.add_child(stage)
+	var world_env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.025, 0.045, 0.06)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.56, 0.62, 0.68)
+	environment.ambient_light_energy = 0.8
+	world_env.environment = environment
+	stage.add_child(world_env)
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-48, -32, 0)
+	key_light.light_energy = 2.0
+	key_light.shadow_enabled = true
+	stage.add_child(key_light)
+	var fill_light := DirectionalLight3D.new()
+	fill_light.rotation_degrees = Vector3(-18, 145, 0)
+	fill_light.light_energy = 0.65
+	stage.add_child(fill_light)
+	var floor := MeshInstance3D.new()
+	var floor_mesh := PlaneMesh.new()
+	floor_mesh.size = Vector2(34, 34)
+	floor.mesh = floor_mesh
+	var floor_material := StandardMaterial3D.new()
+	floor_material.albedo_color = Color(0.075, 0.095, 0.105)
+	floor_material.roughness = 0.92
+	floor.material_override = floor_material
+	floor.position.y = -0.15
+	stage.add_child(floor)
+	var model: Node3D
+	match vehicle_class:
+		"aircraft":
+			model = WbmAircraft.new()
+			(model as WbmAircraft).team = 0
+			(model as WbmAircraft).is_player = true
+		"ship":
+			model = WbmShip.new()
+			(model as WbmShip).team = 0
+			(model as WbmShip).is_player = true
+		_:
+			model = WbmTank.new()
+			(model as WbmTank).team = 0
+			(model as WbmTank).is_player = true
+	model.position = Vector3.ZERO
+	stage.add_child(model)
+	model.remove_from_group("combat_vehicles")
+	model.remove_from_group("naval_vehicles")
+	model.set_process(false)
+	model.set_physics_process(false)
+	hangar_preview_model = model
+	var camera := Camera3D.new()
+	camera.current = true
+	match vehicle_class:
+		"aircraft":
+			camera.position = Vector3(9, 5.2, 12)
+		"ship":
+			camera.position = Vector3(14, 7.5, 17)
+		_:
+			camera.position = Vector3(8, 5.5, 10)
+	camera.look_at(Vector3(0, 1.1, 0), Vector3.UP)
+	camera.fov = 43
+	stage.add_child(camera)
+
+func _open_hangar_details(vehicle_class: String) -> void:
+	var item: Dictionary = {}
+	for entry in WbmVehicleCatalog.get_all():
+		if str(entry.get("class", "")) == vehicle_class:
+			item = entry
+			break
+	if item.is_empty():
+		return
+	_add_heading("ТЕХНИЧЕСКАЯ КАРТОЧКА")
+	_add_text(str(item.get("name", "Техника")) + "  •  " + _vehicle_class_description(vehicle_class))
+	match vehicle_class:
+		"tank":
+			_add_text("КЛАСС: средний танк\nРОЛЬ: удержание позиций и огневая поддержка\nСИСТЕМЫ: броня, двигатель, гусеницы, орудие")
+		"aircraft":
+			_add_text("КЛАСС: истребитель\nРОЛЬ: перехват и поддержка союзников\nСИСТЕМЫ: двигатель, управление, вооружение")
+		"ship":
+			_add_text("КЛАСС: эсминец\nРОЛЬ: дальняя огневая и морская поддержка\nСИСТЕМЫ: корпус, энергетика, рулевое управление")
+	if not is_instance_valid(game_manager):
+		return
+	var vehicle_class_ready := _is_vehicle_class_ready(vehicle_class)
+	_add_text("СТАТУС В ТЕКУЩЕМ БОЮ: " + ("СОЮЗНАЯ МАШИНА ДОСТУПНА" if vehicle_class_ready else "НЕТ ЖИВОЙ СОЮЗНОЙ МАШИНЫ ЭТОГО КЛАССА"))
 
 func _vehicle_class_description(vehicle_class: String) -> String:
 	match vehicle_class:
