@@ -13,6 +13,9 @@ var local_data_path := "user://interface_data.cfg"
 var hangar_preview_model: Node3D
 var hangar_preview_viewport: SubViewport
 var hangar_preview_class := "tank"
+var hangar_preview_camera: Camera3D
+var hangar_manual_rotate := false
+var hangar_zoom := 1.0
 
 const ACCENT := Color(1.0, 0.58, 0.22)
 const PAGES := [
@@ -34,8 +37,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if is_instance_valid(hangar_preview_model) and overlay.visible and current_page == "Ангар":
-		hangar_preview_model.rotate_y(delta * 0.28)
+	if is_instance_valid(hangar_preview_model) and overlay.visible and current_page == "Ангар" and not hangar_manual_rotate:
+		hangar_preview_model.rotate_y(delta * 0.18)
 
 func _build_interface() -> void:
 	var open_button := Button.new()
@@ -859,6 +862,8 @@ func _build_hangar_page() -> void:
 	hangar_preview_viewport.own_world_3d = true
 	hangar_preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport_container.add_child(hangar_preview_viewport)
+	viewport_container.mouse_filter = Control.MOUSE_FILTER_STOP
+	viewport_container.gui_input.connect(_on_hangar_preview_input)
 	_create_hangar_preview(hangar_preview_class)
 
 	var vehicle_tabs := HBoxContainer.new()
@@ -991,6 +996,29 @@ func _build_hangar_page() -> void:
 		)
 	_add_text("Примечание: окраска меняет базовый цвет модели. Настройка вооружения, модулей и камуфляжных текстур пока не влияет на характеристики боя.")
 
+
+func _on_hangar_preview_input(event: InputEvent) -> void:
+	if not is_instance_valid(hangar_preview_model):
+		return
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			hangar_manual_rotate = event.pressed
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_set_hangar_zoom(hangar_zoom - 0.08)
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_set_hangar_zoom(hangar_zoom + 0.08)
+	elif event is InputEventMouseMotion and hangar_manual_rotate:
+		hangar_preview_model.rotate_y(-event.relative.x * 0.008)
+	elif event is InputEventScreenTouch:
+		hangar_manual_rotate = event.pressed
+	elif event is InputEventScreenDrag:
+		hangar_preview_model.rotate_y(-event.relative.x * 0.009)
+
+func _set_hangar_zoom(value: float) -> void:
+	hangar_zoom = clampf(value, 0.72, 1.38)
+	if is_instance_valid(hangar_preview_camera):
+		hangar_preview_camera.fov = clampf(43.0 * hangar_zoom, 32.0, 58.0)
+
 func _create_hangar_preview(vehicle_class: String) -> void:
 	if not is_instance_valid(hangar_preview_viewport):
 		return
@@ -1016,6 +1044,12 @@ func _create_hangar_preview(vehicle_class: String) -> void:
 	fill_light.rotation_degrees = Vector3(-18, 145, 0)
 	fill_light.light_energy = 0.65
 	stage.add_child(fill_light)
+	var rim_light := OmniLight3D.new()
+	rim_light.position = Vector3(-5.5, 5.0, -4.0)
+	rim_light.light_color = Color(0.42, 0.62, 0.78)
+	rim_light.light_energy = 1.15
+	rim_light.omni_range = 16.0
+	stage.add_child(rim_light)
 	var floor := MeshInstance3D.new()
 	var floor_mesh := PlaneMesh.new()
 	floor_mesh.size = Vector2(34, 34)
@@ -1026,6 +1060,18 @@ func _create_hangar_preview(vehicle_class: String) -> void:
 	floor.material_override = floor_material
 	floor.position.y = -0.15
 	stage.add_child(floor)
+	# Restrained service-bay markings around the inspection turntable.
+	var marking_mat := StandardMaterial3D.new()
+	marking_mat.albedo_color = Color(0.19, 0.25, 0.27)
+	marking_mat.roughness = 0.9
+	for mark_index in range(8):
+		var mark := MeshInstance3D.new()
+		var mark_mesh := BoxMesh.new()
+		mark_mesh.size = Vector3(0.055, 0.012, 2.4)
+		mark.mesh = mark_mesh
+		mark.material_override = marking_mat
+		mark.position = Vector3(-10.0 + float(mark_index) * 2.85, -0.135, -8.0)
+		stage.add_child(mark)
 
 	# Raised inspection turntable with restrained WBM orange guide rings.
 	var pedestal := MeshInstance3D.new()
@@ -1080,6 +1126,8 @@ func _create_hangar_preview(vehicle_class: String) -> void:
 	model.set_physics_process(false)
 	hangar_preview_model = model
 	var camera := Camera3D.new()
+	hangar_preview_camera = camera
+	hangar_zoom = 1.0
 	camera.current = true
 	match vehicle_class:
 		"aircraft":
@@ -1109,6 +1157,18 @@ func _open_hangar_details(vehicle_class: String) -> void:
 			_add_text("КЛАСС: истребитель\nРОЛЬ: перехват и поддержка союзников\nСИСТЕМЫ: двигатель, управление, вооружение")
 		"ship":
 			_add_text("КЛАСС: эсминец\nРОЛЬ: дальняя огневая и морская поддержка\nСИСТЕМЫ: корпус, энергетика, рулевое управление")
+	_add_heading("ТАКТИКО-ТЕХНИЧЕСКИЕ ДАННЫЕ")
+	match vehicle_class:
+		"tank":
+			_add_text("ПРОЧНОСТЬ  100 ед.   •   СКОРОСТЬ  8 м/с   •   ПЕРЕЗАРЯДКА  1,6 с")
+			_add_text("ОСОБЕННОСТИ: раздельные модули двигателя, гусениц и орудия; ремонт в бою.")
+		"aircraft":
+			_add_text("ПРОЧНОСТЬ  120 ед.   •   МАКС. СКОРОСТЬ  95 м/с   •   МАНЁВРЕННОСТЬ  0,8")
+			_add_text("ОСОБЕННОСТИ: управление тягой, аэродинамические поверхности, повреждение двигателя и системы управления.")
+		"ship":
+			_add_text("ПРОЧНОСТЬ  300 ед.   •   КРЕЙСЕРСКАЯ СКОРОСТЬ  8 м/с   •   ПОВОРОТ  0,42")
+			_add_text("ОСОБЕННОСТИ: корпус, энергетика, рулевое управление и корабельное вооружение.")
+	_add_text("ОСМОТР: проведите пальцем или мышью по модели, чтобы вращать её. Колесо мыши меняет масштаб.")
 	if not is_instance_valid(game_manager):
 		return
 	var vehicle_class_ready := _is_vehicle_class_ready(vehicle_class)
