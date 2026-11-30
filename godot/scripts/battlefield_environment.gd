@@ -15,6 +15,8 @@ func _ready() -> void:
 	_add_craters_and_debris()
 	_add_forest_details()
 	_add_ground_detail()
+	_add_road_markings()
+	_add_rock_fields()
 	_add_outpost()
 
 func _make_materials() -> void:
@@ -217,3 +219,51 @@ func _add_ground_detail() -> void:
 		log.position = Vector3(randf_range(-70.0, 70.0), 0.16, randf_range(-62.0, 60.0))
 		log.rotation = Vector3(randf_range(-0.08, 0.08), randf_range(0.0, TAU), PI * 0.5 + randf_range(-0.08, 0.08))
 		add_child(log)
+
+
+func _add_road_markings() -> void:
+	var faded_paint := _mat(Color(0.48, 0.46, 0.37), 0.96)
+	var shoulder := _mat(Color(0.27, 0.27, 0.23), 1.0)
+	# Faded broken centre markings and worn road shoulders.
+	for i in range(18):
+		var x := -68.0 + float(i) * 7.8
+		_box(self, Vector3(2.2, 0.018, 0.12), Vector3(x, 0.061, 12.0), faded_paint)
+	for side in [-1.0, 1.0]:
+		_box(self, Vector3(140.0, 0.025, 0.16), Vector3(0.0, 0.058, 12.0 + side * 2.48), shoulder)
+	# Short worn lane guides on the north-south road.
+	for i in range(7):
+		var z := -39.0 + float(i) * 5.0
+		_box(self, Vector3(0.12, 0.018, 2.0), Vector3(0.0, 0.064, z), faded_paint)
+
+
+func _add_rock_fields() -> void:
+	var rock_mesh := SphereMesh.new()
+	rock_mesh.radius = 0.55
+	rock_mesh.height = 0.8
+	rock_mesh.radial_segments = 7
+	rock_mesh.rings = 4
+	var rock_material := StandardMaterial3D.new()
+	rock_material.albedo_color = Color(0.24, 0.25, 0.22)
+	rock_material.roughness = 1.0
+	rock_material.vertex_color_use_as_albedo = true
+	rock_mesh.material = rock_material
+	var rocks := MultiMesh.new()
+	rocks.transform_format = MultiMesh.TRANSFORM_3D
+	rocks.use_colors = true
+	rocks.mesh = rock_mesh
+	rocks.instance_count = 64
+	for i in range(rocks.instance_count):
+		var x := randf_range(-86.0, 86.0)
+		var z := randf_range(-78.0, 68.0)
+		if Vector2(x, z - 18.0).length() < 30.0:
+			x += 38.0 if x >= 0.0 else -38.0
+		var sx := randf_range(0.35, 1.5)
+		var sy := randf_range(0.28, 0.85)
+		var sz := randf_range(0.4, 1.25)
+		var basis := Basis(Vector3.UP, randf_range(0.0, TAU)).scaled(Vector3(sx, sy, sz))
+		rocks.set_instance_transform(i, Transform3D(basis, Vector3(x, sy * 0.34, z)))
+		var tint := randf_range(0.78, 1.18)
+		rocks.set_instance_color(i, Color(tint, tint * randf_range(0.94, 1.02), tint * 0.88, 1.0))
+	var rock_instance := MultiMeshInstance3D.new()
+	rock_instance.multimesh = rocks
+	add_child(rock_instance)
