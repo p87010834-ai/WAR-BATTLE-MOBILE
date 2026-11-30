@@ -171,8 +171,8 @@ func _build_world() -> void:
 	sky.sky_material = sky_material
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.43, 0.47, 0.43)
-	env.ambient_light_energy = 0.9
+	env.ambient_light_color = Color(0.48, 0.53, 0.58)
+	env.ambient_light_energy = 0.82
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.0
 	env.adjustment_enabled = true
@@ -180,8 +180,8 @@ func _build_world() -> void:
 	env.adjustment_contrast = 1.12
 	env.adjustment_saturation = 1.10
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.43, 0.49, 0.47)
-	env.fog_density = 0.00135
+	env.fog_light_color = Color(0.36, 0.48, 0.56)
+	env.fog_density = 0.00055
 	env.glow_enabled = true
 	env.glow_intensity = 0.22
 	env.glow_strength = 0.32
@@ -325,8 +325,12 @@ void fragment() {
 	camera_pivot.top_level = true
 	add_child(camera_pivot)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 9, 14)
-	camera.rotation_degrees = Vector3(24, 0, 0)
+	camera.name = "BattleCamera"
+	camera.position = Vector3(0, 10.5, 14.5)
+	camera.rotation_degrees = Vector3(32, 0, 0)
+	camera.fov = 64.0
+	camera.near = 0.12
+	camera.far = 420.0
 	camera.current = true
 	camera_pivot.add_child(camera)
 
