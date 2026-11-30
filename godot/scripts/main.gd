@@ -451,7 +451,12 @@ func _spawn_match() -> void:
 	if battle_type == 0 or battle_type == 3:
 		_spawn_naval_battle()
 	active_vehicle = player
-	camera_pivot.global_position = player.global_position
+	if battle_type == 2 and not allied_aircraft.is_empty():
+		_set_player_vehicle(allied_aircraft[0], "aircraft")
+	elif battle_type == 3 and not allied_ships.is_empty():
+		_set_player_vehicle(allied_ships[0], "ship")
+	else:
+		camera_pivot.global_position = player.global_position
 
 func _spawn_air_support() -> void:
 	var friendly_air := WbmAircraft.new()
