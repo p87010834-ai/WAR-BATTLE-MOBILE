@@ -17,6 +17,7 @@ func _ready() -> void:
 	_add_ground_detail()
 	_add_road_markings()
 	_add_rock_fields()
+	_add_ground_scars()
 	_add_outpost()
 
 func _make_materials() -> void:
@@ -267,3 +268,40 @@ func _add_rock_fields() -> void:
 	var rock_instance := MultiMeshInstance3D.new()
 	rock_instance.multimesh = rocks
 	add_child(rock_instance)
+
+
+func _add_ground_scars() -> void:
+	# Layered, shallow impact scars and exposed soil patches around the playable perimeter.
+	var soil_dark := _mat(Color(0.105, 0.095, 0.075), 1.0)
+	var soil_edge := _mat(Color(0.29, 0.25, 0.18), 1.0)
+	var dry_tuft := _mat(Color(0.31, 0.29, 0.17), 1.0)
+	for i in range(28):
+		var x := randf_range(-78.0, 78.0)
+		var z := randf_range(-70.0, 62.0)
+		if Vector2(x, z - 18.0).length() < 23.0:
+			continue
+		var radius := randf_range(0.8, 2.2)
+		var scar := MeshInstance3D.new()
+		var scar_mesh := CylinderMesh.new()
+		scar_mesh.top_radius = radius
+		scar_mesh.bottom_radius = radius * randf_range(1.05, 1.35)
+		scar_mesh.height = 0.035
+		scar_mesh.radial_segments = 16
+		scar.mesh = scar_mesh
+		scar.material_override = soil_dark
+		scar.position = Vector3(x, 0.045, z)
+		add_child(scar)
+		var lip := MeshInstance3D.new()
+		var lip_mesh := TorusMesh.new()
+		lip_mesh.inner_radius = radius * 0.78
+		lip_mesh.outer_radius = radius
+		lip_mesh.rings = 6
+		lip_mesh.ring_segments = 16
+		lip.mesh = lip_mesh
+		lip.material_override = soil_edge
+		lip.position = Vector3(x, 0.07, z)
+		lip.rotation.x = PI * 0.5
+		add_child(lip)
+		for tuft_index in range(3):
+			var tuft := _box(self, Vector3(0.08, randf_range(0.12, 0.28), 0.42), Vector3(x + randf_range(-radius, radius), 0.12, z + randf_range(-radius, radius)), dry_tuft, randf_range(-0.7, 0.7))
+			tuft.rotation.z = randf_range(-0.12, 0.12)
