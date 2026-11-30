@@ -235,6 +235,21 @@ func _build_vehicle() -> void:
 		for access_z in [-1.82, 1.82]:
 			_add_cylinder(self, 0.045, 0.035, Vector3(access_x, 1.59, access_z), Vector3.ZERO, fitting_mat, 8)
 
+
+	# Final silhouette pass: reinforced fenders, rear mudguards and antenna base.
+	var fender_mat := _make_material(Color(0.11, 0.13, 0.12), 0.42, 0.78)
+	for side in [-1.0, 1.0]:
+		_add_box(self, Vector3(0.34, 0.10, 4.55), Vector3(side * 1.78, 1.48, 0.0), fender_mat)
+		_add_box(self, Vector3(0.16, 0.62, 0.18), Vector3(side * 1.91, 0.72, 2.40), dark)
+		_add_box(self, Vector3(0.16, 0.62, 0.18), Vector3(side * 1.91, 0.72, -2.40), dark)
+		# Side service vents and protective slats.
+		_add_box(self, Vector3(0.035, 0.34, 0.72), Vector3(side * 1.94, 1.52, 0.82), dark)
+		for vent_index in range(5):
+			_add_box(self, Vector3(0.025, 0.025, 0.62), Vector3(side * 1.965, 1.39 + vent_index * 0.055, 0.82), steel)
+	# Whip antenna and armored base on the turret roof.
+	_add_cylinder(turret, 0.075, 0.16, Vector3(-0.78, 0.88, 0.72), Vector3.ZERO, dark, 10)
+	_add_cylinder(turret, 0.018, 1.65, Vector3(-0.78, 1.76, 0.72), Vector3(0.04, 0, 0), steel, 6)
+
 func _make_material(color: Color, metal: float, rough: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
