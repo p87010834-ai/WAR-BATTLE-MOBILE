@@ -30,6 +30,9 @@ var match_time := 600.0
 var weather_cycle_timer := 75.0
 var weather_cycle_index := 0
 var match_over := false
+var battle_type := 0 # 0 combined, 1 ground, 2 air, 3 naval
+var game_mode := 0 # 0 capture, 1 team skirmish
+var team_size := 3
 var camera_pivot: Node3D
 var player_spawn := Vector3(0, 0.15, 28)
 var enemy_spawns := [Vector3(-26, 0.15, -24), Vector3(0, 0.15, -30), Vector3(26, 0.15, -24), Vector3(12, 0.15, -42)]
@@ -53,8 +56,14 @@ func _ready() -> void:
 	weather_manager = WbmWeatherManager.new()
 	weather_manager.name = "WeatherManager"
 	add_child(weather_manager)
+	var match_config := ConfigFile.new()
+	match_config.load("user://match_config.cfg")
+	battle_type = clampi(int(match_config.get_value("match", "battle_type", 0)), 0, 3)
+	game_mode = clampi(int(match_config.get_value("match", "game_mode", 0)), 0, 1)
+	team_size = clampi(int(match_config.get_value("match", "team_size", 3)), 1, 10)
 	_build_hud()
-	_build_capture_points()
+	if game_mode == 0:
+		_build_capture_points()
 	_spawn_match()
 
 func _process(delta: float) -> void:
@@ -67,7 +76,7 @@ func _process(delta: float) -> void:
 		weather_cycle_index = (weather_cycle_index + 1) % 4
 		var weather_states := [WbmWeatherManager.Weather.CLEAR, WbmWeatherManager.Weather.OVERCAST, WbmWeatherManager.Weather.RAIN, WbmWeatherManager.Weather.FOG]
 		weather_manager.set_weather(weather_states[weather_cycle_index], [0.0, 0.42, 0.62, 0.78][weather_cycle_index])
-	if match_time <= 0.0 or team_score[0] >= 1000 or team_score[1] >= 1000:
+	if match_time <= 0.0 or (game_mode == 0 and (team_score[0] >= 1000 or team_score[1] >= 1000)) or (game_mode == 1 and (team_score[0] >= 20 or team_score[1] >= 20)):
 		match_over = true
 		var won: bool = int(team_score[0]) > int(team_score[1])
 		if not result_recorded:
@@ -106,7 +115,7 @@ func _process(delta: float) -> void:
 	else:
 		health_label.text = "МАШИНА УНИЧТОЖЕНА — ВОЗРОЖДЕНИЕ"
 	status_label.text = "ВРАГИ: %d   УНИЧТОЖЕНО: %d   ВРЕМЯ: %02d:%02d" % [enemies.size(), score, minutes, seconds]
-	capture_label.text = "ТОЧКИ: %d/3   СИНИЕ %d  :  %d КРАСНЫЕ" % [owned, team_score[0], team_score[1]]
+	capture_label.text = ("ТОЧКИ: %d/3   " % owned if game_mode == 0 else "СХВАТКА   ") + "СИНИЕ %d  :  %d КРАСНЫЕ" % [team_score[0], team_score[1]]
 	if is_instance_valid(active_vehicle):
 		camera_pivot.global_position = active_vehicle.global_position
 		var active_health := float(active_vehicle.get("health"))
@@ -425,16 +434,22 @@ func _build_capture_points() -> void:
 
 func _spawn_match() -> void:
 	player = _create_tank(player_spawn, 0, true)
-	for at in ally_spawns:
-		var ally := _create_tank(at, 0, false)
+	for index in range(team_size - 1):
+		var base: Vector3 = ally_spawns[index % ally_spawns.size()]
+		var offset := Vector3(float(index / ally_spawns.size()) * 4.0, 0.0, float(index / ally_spawns.size()) * 5.0)
+		var ally := _create_tank(base + offset, 0, false)
 		ally.target = null
 		allies.append(ally)
-	for at in enemy_spawns:
-		var enemy := _create_tank(at, 1, false)
+	for index in range(team_size):
+		var base: Vector3 = enemy_spawns[index % enemy_spawns.size()]
+		var offset := Vector3(float(index / enemy_spawns.size()) * 4.0, 0.0, -float(index / enemy_spawns.size()) * 5.0)
+		var enemy := _create_tank(base + offset, 1, false)
 		enemy.target = player
 		enemies.append(enemy)
-	_spawn_air_support()
-	_spawn_naval_battle()
+	if battle_type == 0 or battle_type == 2:
+		_spawn_air_support()
+	if battle_type == 0 or battle_type == 3:
+		_spawn_naval_battle()
 	active_vehicle = player
 	camera_pivot.global_position = player.global_position
 
