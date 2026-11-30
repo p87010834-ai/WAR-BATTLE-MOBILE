@@ -421,7 +421,7 @@ func _build_aircraft() -> void:
 	for side in [-1.0, 1.0]:
 		_air_box(Vector3(0.62, 0.13, 1.18), Vector3(side * 1.18, -0.12, 0.18), fairing_mat)
 		for track_index in range(3):
-			var track_x := side * (1.55 + float(track_index) * 1.18)
+			var track_x: float = side * (1.55 + float(track_index) * 1.18)
 			_air_box(Vector3(0.13, 0.10, 0.62), Vector3(track_x, -0.20, 0.70), dark)
 			_air_box(Vector3(0.09, 0.07, 0.46), Vector3(track_x, -0.26, 0.70), steel_air())
 		# Reinforced tailplane root and rudder hinge fairings.
