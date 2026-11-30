@@ -16,10 +16,12 @@ const PAGES := [
 	"Главное меню", "Ангар", "Профиль", "Миссии", "Достижения",
 	"Друзья", "Отряды", "Кланы", "Магазин", "Боевой пропуск",
 	"Рейтинг", "События", "Обучение", "Повторы", "Настройки",
-	"Управление", "Графика", "Звук", "Интерфейс", "Аккаунт", "Безопасность"
+	"Управление", "Графика", "Звук", "Интерфейс", "Аккаунт", "Безопасность",
+	"Жалобы", "Уведомления"
 ]
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	game_manager = get_tree().get_first_node_in_group("game_manager")
 	add_to_group("game_ui_manager")
 	compact_layout = get_viewport().get_visible_rect().size.x < 760.0
@@ -159,10 +161,21 @@ func _style_button(button: Button, color: Color) -> void:
 
 func _show_menu() -> void:
 	overlay.visible = true
+	get_tree().paused = true
 	_open_page("Главное меню")
 
 func _hide_menu() -> void:
 	overlay.visible = false
+	if is_instance_valid(game_manager) and not game_manager.match_over:
+		get_tree().paused = false
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		if overlay.visible:
+			_hide_menu()
+		else:
+			_show_menu()
+		get_viewport().set_input_as_handled()
 
 func _open_page(page: String) -> void:
 	current_page = page
@@ -194,6 +207,10 @@ func _open_page(page: String) -> void:
 			_build_account_page()
 		"Безопасность":
 			_build_security_page()
+		"Жалобы":
+			_build_reports_page()
+		"Уведомления":
+			_build_notifications_page()
 		"Обучение":
 			_add_heading("УЧЕБНЫЙ ПОЛИГОН")
 			_add_text("ТАНК: виртуальный джойстик — движение и поворот; кнопка ОГОНЬ — выстрел; РЕМОНТ — восстановление модулей.")
@@ -676,6 +693,7 @@ func _build_settings_page() -> void:
 	)
 
 func _restart_match() -> void:
+	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
@@ -684,10 +702,27 @@ func _save_local_data() -> void:
 
 func _build_friends_page() -> void:
 	_add_heading("СПИСОК ДРУЗЕЙ")
-	_add_text("Локальный список контактов на этом устройстве. Онлайн-приглашения появятся после запуска серверов.")
+	_add_text("Локальная адресная книга. Приглашения в реальные матчи станут доступны после подключения серверов.")
 	var friends: Array = local_data.get_value("social", "friends", [])
+	if friends.is_empty():
+		_add_text("Контактов пока нет.")
 	for friend in friends:
-		_add_text("● " + str(friend))
+		var friend_row := HBoxContainer.new()
+		content_box.add_child(friend_row)
+		var friend_label := Label.new()
+		friend_label.text = "● " + str(friend)
+		friend_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		friend_row.add_child(friend_label)
+		var remove_button := Button.new()
+		remove_button.text = "УДАЛИТЬ"
+		_style_button(remove_button, Color(0.35, 0.12, 0.08, 1))
+		friend_row.add_child(remove_button)
+		remove_button.pressed.connect(func():
+			friends.erase(friend)
+			local_data.set_value("social", "friends", friends)
+			_save_local_data()
+			_open_page("Друзья")
+		)
 	var field := LineEdit.new()
 	field.placeholder_text = "Позывной друга"
 	content_box.add_child(field)
@@ -704,21 +739,60 @@ func _build_friends_page() -> void:
 	)
 
 func _build_squad_page() -> void:
-	_add_heading("ОТРЯД")
+	_add_heading("ОТРЯД / ПОДГОТОВКА")
 	var created := bool(local_data.get_value("squad", "created", false))
+	var members: Array = local_data.get_value("squad", "members", [])
 	_add_text("Статус: " + ("отряд создан локально" if created else "вы не состоите в отряде"))
-	_add_text("Размер отряда: до 4 игроков. Совместный онлайн-поиск пока не подключён.")
-	_add_action("СОЗДАТЬ ОТРЯД", func():
-		local_data.set_value("squad", "created", true)
-		local_data.set_value("squad", "created_at", Time.get_datetime_string_from_system())
-		_save_local_data()
-		_open_page("Отряды")
-	)
-	_add_action("РАСПУСТИТЬ ОТРЯД", func():
-		local_data.set_value("squad", "created", false)
-		_save_local_data()
-		_open_page("Отряды")
-	)
+	_add_text("Состав: %d / 4. Локальная настройка состава; сетевой поиск и синхронизация пока не подключены." % (members.size() + 1 if created else 0))
+	if created:
+		_add_text("КОМАНДИР: " + (game_manager.profile.username if is_instance_valid(game_manager) else "Игрок"))
+		for member in members:
+			var row := HBoxContainer.new()
+			content_box.add_child(row)
+			var label := Label.new()
+			label.text = str(member)
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(label)
+			var kick := Button.new()
+			kick.text = "УБРАТЬ"
+			row.add_child(kick)
+			kick.pressed.connect(func():
+				members.erase(member)
+				local_data.set_value("squad", "members", members)
+				_save_local_data()
+				_open_page("Отряды")
+			)
+		var invite := LineEdit.new()
+		invite.placeholder_text = "Позывной участника из списка друзей"
+		content_box.add_child(invite)
+		_add_action("ДОБАВИТЬ В ОТРЯД", func():
+			var nick := invite.text.strip_edges()
+			var friends: Array = local_data.get_value("social", "friends", [])
+			if members.size() >= 3:
+				_add_text("Отряд уже заполнен.")
+			elif not friends.has(nick):
+				_add_text("Сначала добавьте этот позывной в список друзей.")
+			else:
+				members.append(nick)
+				local_data.set_value("squad", "members", members)
+				_save_local_data()
+				_open_page("Отряды")
+		)
+	else:
+		_add_action("СОЗДАТЬ ОТРЯД", func():
+			local_data.set_value("squad", "created", true)
+			local_data.set_value("squad", "members", [])
+			local_data.set_value("squad", "created_at", Time.get_datetime_string_from_system())
+			_save_local_data()
+			_open_page("Отряды")
+		)
+	if created:
+		_add_action("РАСПУСТИТЬ ОТРЯД", func():
+			local_data.set_value("squad", "created", false)
+			local_data.set_value("squad", "members", [])
+			_save_local_data()
+			_open_page("Отряды")
+		)
 
 func _build_clan_page() -> void:
 	_add_heading("КЛАНОВЫЙ ЦЕНТР")
@@ -786,6 +860,7 @@ func _build_events_page() -> void:
 	_add_text("Сезонные сетевые события и глобальные таблицы появятся после подключения сервера.")
 
 func show_match_results(won: bool, blue_score: int, red_score: int) -> void:
+	get_tree().paused = true
 	overlay.visible = true
 	current_page = "Результаты боя"
 	page_title.text = "WBM / РЕЗУЛЬТАТЫ"
@@ -873,3 +948,66 @@ func _delete_replay(file_name: String) -> void:
 func _format_replay_time(seconds: float) -> String:
 	var total := maxi(0, int(seconds))
 	return "%02d:%02d" % [total / 60, total % 60]
+
+
+func _build_reports_page() -> void:
+	_add_heading("ЦЕНТР ЖАЛОБ")
+	_add_text("Жалобы сохраняются только на этом устройстве и не отправляются модераторам. Для реальной модерации нужен сервер.")
+	var reported_name := LineEdit.new()
+	reported_name.placeholder_text = "Позывной игрока"
+	content_box.add_child(reported_name)
+	var category := OptionButton.new()
+	for item in ["Оскорбления в чате", "Неспортивное поведение", "Подозрение на нечестную игру", "Неподходящий никнейм", "Другое"]:
+		category.add_item(item)
+	content_box.add_child(category)
+	var details := TextEdit.new()
+	details.placeholder_text = "Описание ситуации (не более 500 символов)"
+	details.custom_minimum_size.y = 90
+	content_box.add_child(details)
+	_add_action("СОХРАНИТЬ ЧЕРНОВИК ЖАЛОБЫ", func():
+		var nick := reported_name.text.strip_edges()
+		if nick.is_empty() or details.text.strip_edges().is_empty():
+			_add_text("Укажите позывной и описание.")
+			return
+		var reports: Array = local_data.get_value("reports", "drafts", [])
+		reports.append({"player": nick, "category": category.get_item_text(category.selected), "details": details.text.strip_edges().substr(0, 500), "created": Time.get_datetime_string_from_system()})
+		local_data.set_value("reports", "drafts", reports)
+		_save_local_data()
+		_open_page("Жалобы")
+	)
+	var saved: Array = local_data.get_value("reports", "drafts", [])
+	_add_heading("СОХРАНЁННЫЕ ЧЕРНОВИКИ: %d" % saved.size())
+	for report in saved:
+		if report is Dictionary:
+			_add_text("%s • %s • %s" % [str(report.get("player", "")), str(report.get("category", "")), str(report.get("created", ""))])
+	_add_action("ОЧИСТИТЬ ЧЕРНОВИКИ", func():
+		local_data.set_value("reports", "drafts", [])
+		_save_local_data()
+		_open_page("Жалобы")
+	)
+
+func _build_notifications_page() -> void:
+	_add_heading("УВЕДОМЛЕНИЯ")
+	_add_text("Локальные настройки уведомлений интерфейса. Push-уведомления и серверные события пока не подключены.")
+	for item in [["Награды и задания", "rewards"], ["Сезонные события", "events"], ["Системные сообщения", "system"]]:
+		var toggle := CheckButton.new()
+		toggle.text = str(item[0])
+		toggle.button_pressed = bool(local_data.get_value("notifications", str(item[1]), true))
+		content_box.add_child(toggle)
+		var key := str(item[1])
+		toggle.toggled.connect(func(value: bool):
+			local_data.set_value("notifications", key, value)
+			_save_local_data()
+		)
+	_add_action("ВКЛЮЧИТЬ ВСЕ", func():
+		for key in ["rewards", "events", "system"]:
+			local_data.set_value("notifications", key, true)
+		_save_local_data()
+		_open_page("Уведомления")
+	)
+	_add_action("ОТКЛЮЧИТЬ ВСЕ", func():
+		for key in ["rewards", "events", "system"]:
+			local_data.set_value("notifications", key, false)
+		_save_local_data()
+		_open_page("Уведомления")
+	)
