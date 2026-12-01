@@ -50,20 +50,33 @@ func _build_vehicle() -> void:
 
 	hull_material = StandardMaterial3D.new()
 	hull_material.albedo_color = Color(0.20, 0.27, 0.18) if team == 0 else Color(0.34, 0.16, 0.13)
-	hull_material.metallic = 0.42
-	hull_material.roughness = 0.76
+	# Matte military coating: painted armor should read as dense, worn steel,
+	# not polished chrome. Team colors remain distinct.
+	hull_material.metallic = 0.24
+	hull_material.roughness = 0.88
+	var armor_shadow := _make_material(Color(0.13, 0.18, 0.13) if team == 0 else Color(0.25, 0.12, 0.10), 0.18, 0.91)
+	var armor_edge := _make_material(Color(0.29, 0.34, 0.25) if team == 0 else Color(0.39, 0.22, 0.17), 0.36, 0.72)
+	var painted_steel := _make_material(Color(0.19, 0.25, 0.17) if team == 0 else Color(0.31, 0.15, 0.12), 0.30, 0.82)
 
 	_add_box(self, Vector3(3.0, 0.9, 4.35), Vector3(0, 1.05, 0), hull_material)
 	_add_box(self, Vector3(2.45, 0.48, 3.05), Vector3(0, 1.68, 0.18), hull_material)
 	_add_box(self, Vector3(2.8, 0.18, 3.8), Vector3(0, 1.48, 0), hull_material)
+	# Layered armor plates and subtle raised edges break up the large flat hull faces.
+	for side in [-1.0, 1.0]:
+		var upper_plate := _add_box(self, Vector3(0.075, 0.43, 2.45), Vector3(side * 1.515, 1.12, -0.05), painted_steel)
+		upper_plate.rotation.z = side * -0.035
+		_add_box(self, Vector3(0.028, 0.035, 2.28), Vector3(side * 1.558, 1.34, -0.05), armor_edge)
+		for seam_index in range(3):
+			var seam_z := -0.82 + float(seam_index) * 0.78
+			_add_box(self, Vector3(0.035, 0.29, 0.025), Vector3(side * 1.56, 1.12, seam_z), armor_shadow)
 
-	var dark := _make_material(Color(0.065, 0.075, 0.07), 0.18, 0.88)
-	var steel := _make_material(Color(0.16, 0.18, 0.17), 0.72, 0.48)
-	var rubber := _make_material(Color(0.035, 0.04, 0.038), 0.0, 0.95)
+	var dark := _make_material(Color(0.055, 0.065, 0.058), 0.12, 0.96)
+	var steel := _make_material(Color(0.16, 0.18, 0.17), 0.68, 0.58)
+	var rubber := _make_material(Color(0.025, 0.029, 0.027), 0.0, 0.99)
 
 	# Individually modeled track shoes: segmented links around both track runs.
-	var track_steel := _make_material(Color(0.085, 0.095, 0.09), 0.32, 0.88)
-	var track_ridge := _make_material(Color(0.16, 0.17, 0.15), 0.48, 0.72)
+	var track_steel := _make_material(Color(0.075, 0.083, 0.078), 0.38, 0.82)
+	var track_ridge := _make_material(Color(0.17, 0.18, 0.16), 0.56, 0.64)
 	for side in [-1.0, 1.0]:
 		for link_index in range(16):
 			var link_z := -2.12 + float(link_index) * 0.282
