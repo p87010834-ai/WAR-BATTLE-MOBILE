@@ -50,5 +50,17 @@ func _run_test() -> void:
 		quit(1)
 		return
 
-	print("SMOKE TEST PASSED: scene, player tank, AI teams, 3 capture points, HUD and touch controls initialized")
+	# Verify the current tank visual-material pass is actually instantiated.
+	var tank_material := player.get("hull_material") as StandardMaterial3D
+	var road_wheels: Array = player.get("_road_wheels")
+	if tank_material == null or tank_material.albedo_texture == null:
+		push_error("SMOKE TEST: tank armor coating texture was not created")
+		quit(1)
+		return
+	if road_wheels.size() < 24:
+		push_error("SMOKE TEST: tank road-wheel assembly is incomplete")
+		quit(1)
+		return
+
+	print("SMOKE TEST PASSED: scene, player tank, textured armor, wheel assembly, AI teams, 3 capture points, HUD and touch controls initialized")
 	quit(0)
