@@ -54,9 +54,16 @@ func _build_vehicle() -> void:
 	# not polished chrome. Team colors remain distinct.
 	hull_material.metallic = 0.24
 	hull_material.roughness = 0.88
+	# Fine-scale coating variation: a seamless procedural noise texture breaks up
+	# the flat colour without adding large texture files or changing vehicle stats.
+	var armor_surface_texture := _make_armor_surface_texture()
+	hull_material.albedo_texture = armor_surface_texture
+	hull_material.uv1_scale = Vector3(3.2, 3.2, 3.2)
 	var armor_shadow := _make_material(Color(0.13, 0.18, 0.13) if team == 0 else Color(0.25, 0.12, 0.10), 0.18, 0.91)
 	var armor_edge := _make_material(Color(0.29, 0.34, 0.25) if team == 0 else Color(0.39, 0.22, 0.17), 0.36, 0.72)
 	var painted_steel := _make_material(Color(0.19, 0.25, 0.17) if team == 0 else Color(0.31, 0.15, 0.12), 0.30, 0.82)
+	painted_steel.albedo_texture = armor_surface_texture
+	painted_steel.uv1_scale = Vector3(2.4, 2.4, 2.4)
 
 	_add_box(self, Vector3(3.0, 0.9, 4.35), Vector3(0, 1.05, 0), hull_material)
 	_add_box(self, Vector3(2.45, 0.48, 3.05), Vector3(0, 1.68, 0.18), hull_material)
@@ -262,6 +269,23 @@ func _build_vehicle() -> void:
 	# Whip antenna and armored base on the turret roof.
 	_add_cylinder(turret, 0.075, 0.16, Vector3(-0.78, 0.88, 0.72), Vector3.ZERO, dark, 10)
 	_add_cylinder(turret, 0.018, 1.65, Vector3(-0.78, 1.76, 0.72), Vector3(0.04, 0, 0), steel, 6)
+
+func _make_armor_surface_texture() -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.085
+	noise.fractal_octaves = 3
+	noise.fractal_gain = 0.42
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.76, 0.76, 0.76, 1.0))
+	ramp.set_color(1, Color(1.0, 1.0, 1.0, 1.0))
+	var texture := NoiseTexture2D.new()
+	texture.noise = noise
+	texture.color_ramp = ramp
+	texture.width = 256
+	texture.height = 256
+	texture.seamless = true
+	return texture
 
 func _make_material(color: Color, metal: float, rough: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
