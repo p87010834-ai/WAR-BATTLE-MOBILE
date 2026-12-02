@@ -80,10 +80,20 @@ func _build_vehicle() -> void:
 	var dark := _make_material(Color(0.055, 0.065, 0.058), 0.12, 0.96)
 	var steel := _make_material(Color(0.16, 0.18, 0.17), 0.68, 0.58)
 	var rubber := _make_material(Color(0.025, 0.029, 0.027), 0.0, 0.99)
+	# Rubber and exposed steel use different fine-grain patterns so their
+	# response to hangar and battlefield lighting is visibly distinct.
+	var rubber_texture := _make_surface_texture(0.19, Color(0.88, 0.88, 0.88), Color(1.0, 1.0, 1.0), 128)
+	rubber.albedo_texture = rubber_texture
+	rubber.uv1_scale = Vector3(3.0, 3.0, 3.0)
 
 	# Individually modeled track shoes: segmented links around both track runs.
 	var track_steel := _make_material(Color(0.075, 0.083, 0.078), 0.38, 0.82)
 	var track_ridge := _make_material(Color(0.17, 0.18, 0.16), 0.56, 0.64)
+	var track_texture := _make_surface_texture(0.14, Color(0.70, 0.70, 0.70), Color(1.0, 1.0, 1.0), 192)
+	track_steel.albedo_texture = track_texture
+	track_steel.uv1_scale = Vector3(2.2, 2.2, 2.2)
+	track_ridge.albedo_texture = track_texture
+	track_ridge.uv1_scale = Vector3(2.8, 2.8, 2.8)
 	for side in [-1.0, 1.0]:
 		for link_index in range(16):
 			var link_z := -2.12 + float(link_index) * 0.282
@@ -271,19 +281,22 @@ func _build_vehicle() -> void:
 	_add_cylinder(turret, 0.018, 1.65, Vector3(-0.78, 1.76, 0.72), Vector3(0.04, 0, 0), steel, 6)
 
 func _make_armor_surface_texture() -> NoiseTexture2D:
+	return _make_surface_texture(0.085, Color(0.76, 0.76, 0.76), Color(1.0, 1.0, 1.0), 256)
+
+func _make_surface_texture(frequency: float, low: Color, high: Color, texture_size: int = 256) -> NoiseTexture2D:
 	var noise := FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-	noise.frequency = 0.085
+	noise.frequency = frequency
 	noise.fractal_octaves = 3
 	noise.fractal_gain = 0.42
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.76, 0.76, 0.76, 1.0))
-	ramp.set_color(1, Color(1.0, 1.0, 1.0, 1.0))
+	ramp.set_color(0, low)
+	ramp.set_color(1, high)
 	var texture := NoiseTexture2D.new()
 	texture.noise = noise
 	texture.color_ramp = ramp
-	texture.width = 256
-	texture.height = 256
+	texture.width = texture_size
+	texture.height = texture_size
 	texture.seamless = true
 	return texture
 
