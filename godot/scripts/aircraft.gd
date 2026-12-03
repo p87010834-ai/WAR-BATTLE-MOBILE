@@ -370,6 +370,8 @@ func _build_aircraft() -> void:
 
 	# Final airframe detailing: trailing-edge flaps, hinges, aerials, pitot probe and gun ports.
 	var control_surface_mat := _air_material(Color(0.17, 0.22, 0.24), 0.62, 0.58)
+	control_surface_mat.albedo_texture = _visual_material.albedo_texture
+	control_surface_mat.uv1_scale = Vector3(3.0, 3.0, 3.0)
 	var fastener_mat := _air_material(Color(0.36, 0.39, 0.39), 0.82, 0.42)
 	for side in [-1.0, 1.0]:
 		# Segmented flap panels and hinge fairings along both wing trailing edges.
@@ -420,6 +422,8 @@ func _build_aircraft() -> void:
 
 	# Airframe silhouette pass: wing-root fairings, flap-track covers and tail service details.
 	var fairing_mat := _air_material(Color(0.16, 0.19, 0.20), 0.58, 0.66)
+	fairing_mat.albedo_texture = _visual_material.albedo_texture
+	fairing_mat.uv1_scale = Vector3(3.0, 3.0, 3.0)
 	for side in [-1.0, 1.0]:
 		_air_box(Vector3(0.62, 0.13, 1.18), Vector3(side * 1.18, -0.12, 0.18), fairing_mat)
 		for track_index in range(3):
