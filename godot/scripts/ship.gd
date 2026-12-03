@@ -264,7 +264,12 @@ func _build_ship() -> void:
 	_hull_material.albedo_color = Color(0.22, 0.30, 0.31) if team == 0 else Color(0.36, 0.20, 0.17)
 	_hull_material.metallic = 0.2
 	_hull_material.roughness = 0.86
+	var ship_surface_texture := _make_ship_surface_texture()
+	_hull_material.albedo_texture = ship_surface_texture
+	_hull_material.uv1_scale = Vector3(2.8, 2.8, 2.8)
 	var deck_mat := _ship_material(Color(0.27, 0.29, 0.27), 0.16, 0.9)
+	deck_mat.albedo_texture = ship_surface_texture
+	deck_mat.uv1_scale = Vector3(4.5, 4.5, 4.5)
 	var dark := _ship_material(Color(0.075, 0.09, 0.095), 0.65, 0.52)
 	var steel := _ship_material(Color(0.38, 0.40, 0.38), 0.78, 0.4)
 	var glass := _ship_material(Color(0.035, 0.13, 0.17), 0.72, 0.18)
@@ -418,6 +423,8 @@ func _build_ship() -> void:
 
 	# Shipyard finish pass: non-slip deck zones, hatch coamings and mooring hardware.
 	var nonskid := _ship_material(Color(0.19, 0.22, 0.21), 0.08, 0.98)
+	nonskid.albedo_texture = ship_surface_texture
+	nonskid.uv1_scale = Vector3(6.0, 6.0, 6.0)
 	var hatch_edge := _ship_material(Color(0.43, 0.45, 0.42), 0.78, 0.58)
 	for hatch_z in [-3.6, -1.4, 4.4, 6.2]:
 		_ship_box(Vector3(1.05, 0.025, 0.72), Vector3(0, 1.105, hatch_z), nonskid)
@@ -454,6 +461,23 @@ func _build_ship() -> void:
 	# Bridge roof equipment housings and compact sensor domes.
 	_ship_box(Vector3(0.58, 0.18, 0.48), Vector3(0, 3.92, 2.18), dark)
 	_ship_cylinder(0.18, 0.22, Vector3(0, 4.12, 2.18), Vector3.ZERO, glass, 16)
+
+func _make_ship_surface_texture() -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.095
+	noise.fractal_octaves = 4
+	noise.fractal_gain = 0.36
+	var texture := NoiseTexture2D.new()
+	texture.noise = noise
+	texture.width = 256
+	texture.height = 256
+	texture.seamless = true
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.72, 0.74, 0.71))
+	gradient.set_color(1, Color(1.0, 0.99, 0.95))
+	texture.color_ramp = gradient
+	return texture
 
 func _ship_material(color: Color, metal: float, rough: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
