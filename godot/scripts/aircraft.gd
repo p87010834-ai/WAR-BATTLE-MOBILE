@@ -74,8 +74,10 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= 7.5 * delta
 	velocity += Vector3.DOWN * 9.81 * delta * (0.15 if speed > 18.0 and engine_health > 0.0 else 1.0)
 	move_and_slide()
-	if global_position.y < 3.0:
-		global_position.y = 3.0
+	# Keep a small terrain clearance in the current arena; the aircraft must
+	# remain controllable instead of scraping along the ground at 3 metres.
+	if global_position.y < 8.0:
+		global_position.y = 8.0
 		velocity.y = maxf(0.0, velocity.y)
 		if engine_health <= 0.0 and not _crash_emitted:
 			_crash_emitted = true
