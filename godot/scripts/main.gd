@@ -309,26 +309,56 @@ void fragment() {
 	ocean.material_override = water_material
 	add_child(ocean)
 
-	for i in range(22):
-		var block := StaticBody3D.new()
-		var mesh_instance := MeshInstance3D.new()
-		var box_mesh := BoxMesh.new()
-		var size := Vector3(randf_range(3.0, 8.0), randf_range(2.0, 6.0), randf_range(3.0, 8.0))
-		box_mesh.size = size
-		mesh_instance.mesh = box_mesh
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = [Color(0.29,0.30,0.27), Color(0.34,0.32,0.28), Color(0.22,0.25,0.23)][i % 3]
-		mesh_instance.material_override = mat
-		block.add_child(mesh_instance)
-		var shape_node := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = size
-		shape_node.shape = shape
-		block.add_child(shape_node)
-		block.position = Vector3(randf_range(-65,65), size.y / 2.0, randf_range(-65,65))
-		if block.position.length() < 18.0:
-			block.position.x += 28.0
-		add_child(block)
+	# Replace the old featureless concrete cubes with readable 3D ruined
+	# structures: separated wall panels, recessed dark windows, roof fragments,
+	# exposed beams and a simple collision footprint.
+	var concrete_mats: Array[StandardMaterial3D] = []
+	for tint in [Color(0.27, 0.29, 0.28), Color(0.34, 0.33, 0.29), Color(0.22, 0.25, 0.25)]:
+		var concrete := StandardMaterial3D.new()
+		concrete.albedo_color = tint
+		concrete.roughness = 0.96
+		concrete_mats.append(concrete)
+	var window_mat := StandardMaterial3D.new()
+	window_mat.albedo_color = Color(0.035, 0.052, 0.057)
+	window_mat.roughness = 0.88
+	var beam_mat := StandardMaterial3D.new()
+	beam_mat.albedo_color = Color(0.12, 0.14, 0.14)
+	beam_mat.metallic = 0.42
+	beam_mat.roughness = 0.78
+	for i in range(10):
+		var building := StaticBody3D.new()
+		building.name = "RuinedBuilding_%02d" % i
+		var width := randf_range(6.0, 10.0)
+		var depth := randf_range(5.0, 9.0)
+		var height := randf_range(3.2, 5.2)
+		var wall := 0.42
+		var material: Material = concrete_mats[i % concrete_mats.size()]
+		# Four separated wall slabs leave broken openings instead of a solid cube.
+		_add_building_piece(building, Vector3(width, height, wall), Vector3(0.0, height * 0.5, -depth * 0.5), material)
+		_add_building_piece(building, Vector3(width, height * 0.78, wall), Vector3(0.0, height * 0.39, depth * 0.5), material)
+		_add_building_piece(building, Vector3(wall, height * 0.9, depth), Vector3(-width * 0.5, height * 0.45, 0.0), material)
+		_add_building_piece(building, Vector3(wall, height * 0.62, depth * 0.72), Vector3(width * 0.5, height * 0.31, -depth * 0.12), material)
+		# Recessed windows and broken lintels on the front elevation.
+		for window_x in [-width * 0.25, width * 0.25]:
+			_add_building_piece(building, Vector3(width * 0.16, height * 0.30, 0.055), Vector3(window_x, height * 0.60, -depth * 0.5 - 0.035), window_mat)
+			_add_building_piece(building, Vector3(width * 0.19, 0.14, 0.16), Vector3(window_x, height * 0.79, -depth * 0.5), beam_mat)
+		# A collapsed roof is deliberately offset and split into slabs.
+		_add_building_piece(building, Vector3(width * 0.58, 0.30, depth * 0.48), Vector3(-width * 0.18, height + 0.05, -depth * 0.12), material, randf_range(-0.10, 0.10))
+		_add_building_piece(building, Vector3(width * 0.32, 0.22, depth * 0.30), Vector3(width * 0.34, height * 0.72, depth * 0.22), material, randf_range(-0.18, 0.18))
+		# Exposed steel supports and rubble on the ground.
+		for beam_index in range(2):
+			_add_building_piece(building, Vector3(0.12, height * 0.9, 0.12), Vector3(randf_range(-width * 0.35, width * 0.35), height * 0.45, randf_range(-depth * 0.3, depth * 0.3)), beam_mat, randf_range(-0.12, 0.12))
+		var collision := CollisionShape3D.new()
+		var footprint := BoxShape3D.new()
+		footprint.size = Vector3(width * 0.82, height, depth * 0.82)
+		collision.shape = footprint
+		collision.position.y = height * 0.5
+		building.add_child(collision)
+		building.position = Vector3(randf_range(-66.0, 66.0), 0.0, randf_range(-66.0, 66.0))
+		building.rotation.y = randf_range(0.0, TAU)
+		if Vector2(building.position.x, building.position.z - 18.0).length() < 23.0:
+			building.position.x += 34.0 if building.position.x >= 0.0 else -34.0
+		add_child(building)
 
 	_add_environment_props()
 	var battlefield := WbmBattlefieldEnvironment.new()
@@ -346,6 +376,18 @@ void fragment() {
 	battle_camera.far = 420.0
 	battle_camera.current = true
 	camera_pivot.add_child(battle_camera)
+
+
+
+func _add_building_piece(parent: Node3D, size: Vector3, at: Vector3, material: Material, yaw: float = 0.0) -> void:
+	var piece := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	piece.mesh = mesh
+	piece.material_override = material
+	piece.position = at
+	piece.rotation.y = yaw
+	parent.add_child(piece)
 
 
 func _add_environment_props() -> void:
