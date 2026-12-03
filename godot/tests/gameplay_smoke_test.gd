@@ -80,5 +80,23 @@ func _run_test() -> void:
 		quit(1)
 		return
 
-	print("SMOKE TEST PASSED: scene, player tank, textured armor and aircraft finish, wheel assembly, AI teams, 3 capture points, HUD and touch controls initialized")
+	# Instantiate the ship and verify the hull/deck surface texture is present.
+	var ship := WbmShip.new()
+	ship.team = 0
+	ship.position = Vector3(30, 0, 0)
+	game.add_child(ship)
+	await process_frame
+	var ship_hull_material := ship.get("_hull_material") as StandardMaterial3D
+	if ship_hull_material == null or ship_hull_material.albedo_texture == null:
+		push_error("SMOKE TEST: ship hull surface texture was not created")
+		quit(1)
+		return
+	var ship_texture := ship_hull_material.albedo_texture
+	ship.apply_hangar_paint(Color(0.31, 0.36, 0.30))
+	if ship_hull_material.albedo_texture != ship_texture:
+		push_error("SMOKE TEST: ship hangar paint unexpectedly removed its surface texture")
+		quit(1)
+		return
+
+	print("SMOKE TEST PASSED: scene, player tank, textured armor and aircraft and ship finishes, wheel assembly, AI teams, 3 capture points, HUD and touch controls initialized")
 	quit(0)
