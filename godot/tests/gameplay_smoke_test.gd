@@ -62,5 +62,23 @@ func _run_test() -> void:
 		quit(1)
 		return
 
-	print("SMOKE TEST PASSED: scene, player tank, textured armor, wheel assembly, AI teams, 3 capture points, HUD and touch controls initialized")
+	# Instantiate the aircraft and verify its painted finish survives hangar recoloring.
+	var aircraft := WbmAircraft.new()
+	aircraft.team = 0
+	aircraft.position = Vector3(0, 40, 0)
+	game.add_child(aircraft)
+	await process_frame
+	var aircraft_material := aircraft.get("_visual_material") as StandardMaterial3D
+	if aircraft_material == null or aircraft_material.albedo_texture == null:
+		push_error("SMOKE TEST: aircraft painted surface texture was not created")
+		quit(1)
+		return
+	var aircraft_texture := aircraft_material.albedo_texture
+	aircraft.apply_hangar_paint(Color(0.35, 0.42, 0.30))
+	if aircraft_material.albedo_texture != aircraft_texture:
+		push_error("SMOKE TEST: aircraft hangar paint unexpectedly removed its surface texture")
+		quit(1)
+		return
+
+	print("SMOKE TEST PASSED: scene, player tank, textured armor and aircraft finish, wheel assembly, AI teams, 3 capture points, HUD and touch controls initialized")
 	quit(0)
