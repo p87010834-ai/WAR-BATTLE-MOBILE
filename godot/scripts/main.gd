@@ -34,6 +34,7 @@ var battle_type := 0 # 0 combined, 1 ground, 2 air, 3 naval
 var game_mode := 0 # 0 capture, 1 team skirmish
 var team_size := 3
 var camera_pivot: Node3D
+var battle_camera: Camera3D
 var player_spawn := Vector3(0, 0.15, 28)
 var enemy_spawns := [Vector3(-26, 0.15, -24), Vector3(0, 0.15, -30), Vector3(26, 0.15, -24), Vector3(12, 0.15, -42)]
 var ally_spawns := [Vector3(-9, 0.15, 23), Vector3(9, 0.15, 23)]
@@ -117,7 +118,13 @@ func _process(delta: float) -> void:
 	status_label.text = "ВРАГИ: %d   УНИЧТОЖЕНО: %d   ВРЕМЯ: %02d:%02d" % [enemies.size(), score, minutes, seconds]
 	capture_label.text = ("ТОЧКИ: %d/3   " % owned if game_mode == 0 else "СХВАТКА   ") + "СИНИЕ %d  :  %d КРАСНЫЕ" % [team_score[0], team_score[1]]
 	if is_instance_valid(active_vehicle):
-		camera_pivot.global_position = active_vehicle.global_position
+		if active_vehicle is WbmAircraft:
+			_update_aircraft_camera(active_vehicle as WbmAircraft, delta)
+		else:
+			camera_pivot.global_position = active_vehicle.global_position
+			if is_instance_valid(battle_camera):
+				battle_camera.position = Vector3(0, 10.5, 14.5)
+				battle_camera.rotation_degrees = Vector3(-32, 0, 0)
 		var active_health := float(active_vehicle.get("health"))
 		var health_percent := roundi(active_health / float(active_vehicle.get("max_health")) * 100.0)
 		if active_vehicle is WbmAircraft:
@@ -330,15 +337,15 @@ void fragment() {
 	camera_pivot = Node3D.new()
 	camera_pivot.top_level = true
 	add_child(camera_pivot)
-	var camera := Camera3D.new()
-	camera.name = "BattleCamera"
-	camera.position = Vector3(0, 10.5, 14.5)
-	camera.rotation_degrees = Vector3(-32, 0, 0)
-	camera.fov = 64.0
-	camera.near = 0.12
-	camera.far = 420.0
-	camera.current = true
-	camera_pivot.add_child(camera)
+	battle_camera = Camera3D.new()
+	battle_camera.name = "BattleCamera"
+	battle_camera.position = Vector3(0, 10.5, 14.5)
+	battle_camera.rotation_degrees = Vector3(-32, 0, 0)
+	battle_camera.fov = 64.0
+	battle_camera.near = 0.12
+	battle_camera.far = 420.0
+	battle_camera.current = true
+	camera_pivot.add_child(battle_camera)
 
 
 func _add_environment_props() -> void:
@@ -697,6 +704,18 @@ func _switch_to_tank() -> void:
 	current_vehicle_mode = "tank"
 	camera_pivot.global_position = player.global_position
 	_update_vehicle_hud()
+
+
+func _update_aircraft_camera(aircraft: WbmAircraft, delta: float) -> void:
+	if not is_instance_valid(battle_camera):
+		return
+	var aircraft_basis := aircraft.global_transform.basis.orthonormalized()
+	var desired_position := aircraft.global_position + aircraft_basis * Vector3(0.0, 7.5, 21.0)
+	var look_target := aircraft.global_position + aircraft_basis * Vector3(0.0, 0.8, -13.0)
+	var smoothing := 1.0 - exp(-4.5 * delta)
+	battle_camera.global_position = battle_camera.global_position.lerp(desired_position, smoothing)
+	battle_camera.look_at(look_target, Vector3.UP)
+
 
 func _vehicle_mode_label() -> String:
 	match current_vehicle_mode:
