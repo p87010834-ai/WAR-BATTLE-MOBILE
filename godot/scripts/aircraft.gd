@@ -202,6 +202,8 @@ func _build_aircraft() -> void:
 	_visual_material.albedo_color = Color(0.24, 0.31, 0.35) if team == 0 else Color(0.42, 0.19, 0.15)
 	_visual_material.metallic = 0.18
 	_visual_material.roughness = 0.72
+	_visual_material.albedo_texture = _make_aircraft_surface_texture()
+	_visual_material.uv1_scale = Vector3(3.0, 3.0, 3.0)
 	var dark := _air_material(Color(0.07, 0.085, 0.09), 0.72, 0.42)
 	var glass := _air_material(Color(0.018, 0.075, 0.095), 0.42, 0.12)
 	var fuselage := _air_cylinder(0.43, 6.1, Vector3(0, 0, 0), Vector3(PI / 2.0, 0, 0), _visual_material, 20)
@@ -443,6 +445,23 @@ func _add_aircraft_scorch(impact: Vector3) -> void:
 	mark.scale = Vector3(1.25, 0.2, 0.7)
 	add_child(mark)
 
+
+func _make_aircraft_surface_texture() -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.11
+	noise.fractal_octaves = 3
+	noise.fractal_gain = 0.38
+	var texture := NoiseTexture2D.new()
+	texture.noise = noise
+	texture.width = 256
+	texture.height = 256
+	texture.seamless = true
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.78, 0.79, 0.76))
+	gradient.set_color(1, Color(1.0, 1.0, 0.98))
+	texture.color_ramp = gradient
+	return texture
 
 func _air_material(color: Color, metal: float, rough: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
