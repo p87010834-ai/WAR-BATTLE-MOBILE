@@ -51,9 +51,17 @@ func _run_test() -> void:
 		return
 
 	# Verify the mobile battlefield lighting rig is instantiated and configured.
-	var world_environment := game.get_node_or_null("WorldEnvironment") as WorldEnvironment
-	var sun := game.get_node_or_null("Sun") as DirectionalLight3D
-	var sky_fill := game.get_node_or_null("SkyFill") as DirectionalLight3D
+	var world_environments := game.find_children("*", "WorldEnvironment", true, false)
+	var directional_lights := game.find_children("*", "DirectionalLight3D", true, false)
+	var world_environment := world_environments[0] as WorldEnvironment if not world_environments.is_empty() else null
+	var sun: DirectionalLight3D = null
+	var sky_fill: DirectionalLight3D = null
+	for light_node in directional_lights:
+		var light := light_node as DirectionalLight3D
+		if light.name == "Sun":
+			sun = light
+		elif light.name == "SkyFill":
+			sky_fill = light
 	if world_environment == null or world_environment.environment == null:
 		push_error("SMOKE TEST: battlefield WorldEnvironment is missing")
 		quit(1)
