@@ -192,7 +192,7 @@ func _build_world() -> void:
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.25, 0.36, 0.45)
 	env.fog_density = 0.00042
-env.fog_sky_affect = 0.18
+	env.fog_sky_affect = 0.18
 	env.glow_enabled = true
 	env.glow_intensity = 0.22
 	env.glow_strength = 0.32
