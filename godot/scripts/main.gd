@@ -179,9 +179,10 @@ func _build_world() -> void:
 	sky_material.sun_curve = 0.18
 	sky.sky_material = sky_material
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_color = Color(0.36, 0.43, 0.50)
-	env.ambient_light_energy = 0.72
+	env.ambient_light_energy = 0.82
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.0
 	env.adjustment_enabled = true
@@ -190,7 +191,8 @@ func _build_world() -> void:
 	env.adjustment_saturation = 1.16
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.25, 0.36, 0.45)
-	env.fog_density = 0.00055
+	env.fog_density = 0.00042
+env.fog_sky_affect = 0.18
 	env.glow_enabled = true
 	env.glow_intensity = 0.22
 	env.glow_strength = 0.32
@@ -203,7 +205,9 @@ func _build_world() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.32
+	sun.light_energy = 1.28
+	sun.light_color = Color(1.0, 0.91, 0.78)
+	sun.light_angular_distance = 0.55
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 115.0
@@ -211,6 +215,16 @@ func _build_world() -> void:
 	sun.shadow_bias = 0.025
 	sun.shadow_normal_bias = 0.8
 	add_child(sun)
+
+	# Soft cool fill light keeps shaded armor readable without flattening
+	# the sun direction or requiring expensive extra shadow maps.
+	var sky_fill := DirectionalLight3D.new()
+	sky_fill.name = "SkyFill"
+	sky_fill.rotation_degrees = Vector3(-24, 145, 0)
+	sky_fill.light_color = Color(0.48, 0.66, 0.88)
+	sky_fill.light_energy = 0.24
+	sky_fill.shadow_enabled = false
+	add_child(sky_fill)
 
 	var ground := StaticBody3D.new()
 	var ground_mesh := MeshInstance3D.new()
