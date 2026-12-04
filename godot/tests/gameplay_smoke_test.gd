@@ -73,6 +73,14 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: aircraft painted surface texture was not created")
 		quit(1)
 		return
+	if not aircraft_material.normal_enabled or aircraft_material.normal_texture == null:
+		push_error("SMOKE TEST: aircraft micro-surface normal map was not created")
+		quit(1)
+		return
+	if aircraft_material.roughness_texture == null:
+		push_error("SMOKE TEST: aircraft roughness variation texture was not created")
+		quit(1)
+		return
 	var aircraft_texture := aircraft_material.albedo_texture
 	aircraft.apply_hangar_paint(Color(0.35, 0.42, 0.30))
 	if aircraft_material.albedo_texture != aircraft_texture:
