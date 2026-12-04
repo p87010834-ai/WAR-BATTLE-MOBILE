@@ -81,6 +81,16 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: aircraft roughness variation texture was not created")
 		quit(1)
 		return
+	var canopy := aircraft.get_node_or_null("CockpitCanopy") as MeshInstance3D
+	var canopy_material := canopy.material_override as StandardMaterial3D if canopy != null else null
+	if canopy_material == null or canopy_material.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA:
+		push_error("SMOKE TEST: aircraft canopy alpha glazing is missing")
+		quit(1)
+		return
+	if canopy_material.cull_mode != BaseMaterial3D.CULL_DISABLED:
+		push_error("SMOKE TEST: aircraft canopy material must render from both sides")
+		quit(1)
+		return
 	var aircraft_texture := aircraft_material.albedo_texture
 	aircraft.apply_hangar_paint(Color(0.35, 0.42, 0.30))
 	if aircraft_material.albedo_texture != aircraft_texture:
