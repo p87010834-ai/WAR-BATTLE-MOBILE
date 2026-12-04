@@ -763,13 +763,20 @@ func _switch_to_tank() -> void:
 
 
 func _update_aircraft_camera(aircraft: WbmAircraft, delta: float) -> void:
-	if not is_instance_valid(battle_camera):
+	if not is_instance_valid(battle_camera) or not is_instance_valid(aircraft):
 		return
+	# Speed-responsive chase camera: pull back and widen the view at high speed,
+	# while keeping a stable, readable frame during low-speed manoeuvres.
+	var speed_ratio := clampf(aircraft.speed / maxf(aircraft.max_speed, 1.0), 0.0, 1.0)
+	var camera_height := lerpf(6.8, 9.2, speed_ratio)
+	var camera_distance := lerpf(18.5, 25.0, speed_ratio)
 	var aircraft_basis := aircraft.global_transform.basis.orthonormalized()
-	var desired_position := aircraft.global_position + aircraft_basis * Vector3(0.0, 7.5, 21.0)
-	var look_target := aircraft.global_position + aircraft_basis * Vector3(0.0, 0.8, -13.0)
-	var smoothing := 1.0 - exp(-4.5 * delta)
+	var desired_position := aircraft.global_position + aircraft_basis * Vector3(0.0, camera_height, camera_distance)
+	var look_ahead := lerpf(10.0, 17.0, speed_ratio)
+	var look_target := aircraft.global_position + aircraft_basis * Vector3(0.0, 0.7, -look_ahead)
+	var smoothing := 1.0 - exp(-3.8 * delta)
 	battle_camera.global_position = battle_camera.global_position.lerp(desired_position, smoothing)
+	battle_camera.fov = lerpf(battle_camera.fov, lerpf(62.0, 76.0, speed_ratio), 1.0 - exp(-2.8 * delta))
 	battle_camera.look_at(look_target, Vector3.UP)
 
 
