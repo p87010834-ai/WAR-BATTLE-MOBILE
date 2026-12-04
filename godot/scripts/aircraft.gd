@@ -204,8 +204,9 @@ func _build_aircraft() -> void:
 	add_child(collision)
 	_visual_material = StandardMaterial3D.new()
 	_visual_material.albedo_color = Color(0.24, 0.31, 0.35) if team == 0 else Color(0.42, 0.19, 0.15)
-	_visual_material.metallic = 0.18
-	_visual_material.roughness = 0.72
+	_visual_material.metallic = 0.24
+	_visual_material.metallic_specular = 0.68
+	_visual_material.roughness = 0.66
 	_visual_material.albedo_texture = _make_aircraft_surface_texture()
 	_surface_normal_texture = _make_aircraft_normal_texture()
 	_surface_roughness_texture = _make_aircraft_roughness_texture()
@@ -215,7 +216,12 @@ func _build_aircraft() -> void:
 	_visual_material.normal_scale = 0.2
 	_visual_material.roughness_texture = _surface_roughness_texture
 	var dark := _air_material(Color(0.07, 0.085, 0.09), 0.72, 0.42)
-	var glass := _air_material(Color(0.018, 0.075, 0.095), 0.42, 0.12)
+	# Slightly transparent blue-grey glazing catches the scene lighting while
+	# keeping the pilot canopy readable on mobile screens.
+	var glass := _air_material(Color(0.12, 0.28, 0.34, 0.58), 0.48, 0.16)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.metallic_specular = 0.72
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var fuselage := _air_cylinder(0.43, 6.1, Vector3(0, 0, 0), Vector3(PI / 2.0, 0, 0), _visual_material, 20)
 	_air_box(Vector3(0.72, 0.38, 2.3), Vector3(0, 0.08, 0.15), _visual_material)
 	_air_cylinder(0.4, 0.85, Vector3(0, 0, -3.38), Vector3(PI / 2.0, 0, 0), dark, 16)
