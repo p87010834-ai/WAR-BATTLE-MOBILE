@@ -120,6 +120,19 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: aircraft canopy material must render from both sides")
 		quit(1)
 		return
+	# Verify the aircraft chase camera reacts to speed and remains active.
+	var aircraft_camera := game.get("battle_camera") as Camera3D
+	if aircraft_camera == null:
+		push_error("SMOKE TEST: aircraft chase camera is missing")
+		quit(1)
+		return
+	aircraft.speed = aircraft.max_speed
+	var previous_fov := aircraft_camera.fov
+	game.call("_update_aircraft_camera", aircraft, 0.5)
+	if aircraft_camera.fov <= previous_fov:
+		push_error("SMOKE TEST: aircraft camera FOV did not widen at high speed")
+		quit(1)
+		return
 	var aircraft_texture := aircraft_material.albedo_texture
 	aircraft.apply_hangar_paint(Color(0.35, 0.42, 0.30))
 	if aircraft_material.albedo_texture != aircraft_texture:
