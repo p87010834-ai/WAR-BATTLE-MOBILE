@@ -262,6 +262,7 @@ func _build_aircraft() -> void:
 
 	# Raised cockpit glazing and framed canopy.
 	var canopy := MeshInstance3D.new()
+	canopy.name = "CockpitCanopy"
 	var canopy_mesh := SphereMesh.new()
 	canopy_mesh.radius = 0.62
 	canopy_mesh.height = 1.0
