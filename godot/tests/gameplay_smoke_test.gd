@@ -50,6 +50,27 @@ func _run_test() -> void:
 		quit(1)
 		return
 
+	# Verify the mobile battlefield lighting rig is instantiated and configured.
+	var world_environment := game.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	var sun := game.get_node_or_null("Sun") as DirectionalLight3D
+	var sky_fill := game.get_node_or_null("SkyFill") as DirectionalLight3D
+	if world_environment == null or world_environment.environment == null:
+		push_error("SMOKE TEST: battlefield WorldEnvironment is missing")
+		quit(1)
+		return
+	if world_environment.environment.ambient_light_source != Environment.AMBIENT_SOURCE_SKY:
+		push_error("SMOKE TEST: sky-based ambient lighting is not enabled")
+		quit(1)
+		return
+	if sun == null or not sun.shadow_enabled:
+		push_error("SMOKE TEST: directional sun or its shadows are missing")
+		quit(1)
+		return
+	if sky_fill == null or sky_fill.shadow_enabled or sky_fill.light_energy <= 0.0:
+		push_error("SMOKE TEST: soft non-shadowing sky fill light is missing")
+		quit(1)
+		return
+
 	# Verify the current tank visual-material pass is actually instantiated.
 	var tank_material := player.get("hull_material") as StandardMaterial3D
 	var road_wheels: Array = player.get("_road_wheels")
