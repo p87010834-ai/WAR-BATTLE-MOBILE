@@ -18,6 +18,8 @@ var gun_audio_timer := 0.0
 var is_player := false
 var target: Node3D
 var _visual_material: StandardMaterial3D
+var _surface_normal_texture: NoiseTexture2D
+var _surface_roughness_texture: NoiseTexture2D
 var stall_warning := false
 var engine_health := 100.0
 var control_health := 100.0
@@ -205,7 +207,13 @@ func _build_aircraft() -> void:
 	_visual_material.metallic = 0.18
 	_visual_material.roughness = 0.72
 	_visual_material.albedo_texture = _make_aircraft_surface_texture()
+	_surface_normal_texture = _make_aircraft_normal_texture()
+	_surface_roughness_texture = _make_aircraft_roughness_texture()
 	_visual_material.uv1_scale = Vector3(3.0, 3.0, 3.0)
+	_visual_material.normal_enabled = true
+	_visual_material.normal_texture = _surface_normal_texture
+	_visual_material.normal_scale = 0.2
+	_visual_material.roughness_texture = _surface_roughness_texture
 	var dark := _air_material(Color(0.07, 0.085, 0.09), 0.72, 0.42)
 	var glass := _air_material(Color(0.018, 0.075, 0.095), 0.42, 0.12)
 	var fuselage := _air_cylinder(0.43, 6.1, Vector3(0, 0, 0), Vector3(PI / 2.0, 0, 0), _visual_material, 20)
@@ -374,6 +382,10 @@ func _build_aircraft() -> void:
 	var control_surface_mat := _air_material(Color(0.17, 0.22, 0.24), 0.62, 0.58)
 	control_surface_mat.albedo_texture = _visual_material.albedo_texture
 	control_surface_mat.uv1_scale = Vector3(3.0, 3.0, 3.0)
+	control_surface_mat.normal_enabled = true
+	control_surface_mat.normal_texture = _surface_normal_texture
+	control_surface_mat.normal_scale = 0.16
+	control_surface_mat.roughness_texture = _surface_roughness_texture
 	var fastener_mat := _air_material(Color(0.36, 0.39, 0.39), 0.82, 0.42)
 	for side in [-1.0, 1.0]:
 		# Segmented flap panels and hinge fairings along both wing trailing edges.
@@ -426,6 +438,10 @@ func _build_aircraft() -> void:
 	var fairing_mat := _air_material(Color(0.16, 0.19, 0.20), 0.58, 0.66)
 	fairing_mat.albedo_texture = _visual_material.albedo_texture
 	fairing_mat.uv1_scale = Vector3(3.0, 3.0, 3.0)
+	fairing_mat.normal_enabled = true
+	fairing_mat.normal_texture = _surface_normal_texture
+	fairing_mat.normal_scale = 0.16
+	fairing_mat.roughness_texture = _surface_roughness_texture
 	for side in [-1.0, 1.0]:
 		_air_box(Vector3(0.62, 0.13, 1.18), Vector3(side * 1.18, -0.12, 0.18), fairing_mat)
 		for track_index in range(3):
@@ -466,6 +482,39 @@ func _make_aircraft_surface_texture() -> NoiseTexture2D:
 	var gradient := Gradient.new()
 	gradient.set_color(0, Color(0.78, 0.79, 0.76))
 	gradient.set_color(1, Color(1.0, 1.0, 0.98))
+	texture.color_ramp = gradient
+	return texture
+
+
+func _make_aircraft_normal_texture() -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.075
+	noise.fractal_octaves = 4
+	noise.fractal_gain = 0.34
+	var texture := NoiseTexture2D.new()
+	texture.noise = noise
+	texture.width = 256
+	texture.height = 256
+	texture.seamless = true
+	texture.as_normal_map = true
+	texture.bump_strength = 0.035
+	return texture
+
+func _make_aircraft_roughness_texture() -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.065
+	noise.fractal_octaves = 3
+	noise.fractal_gain = 0.3
+	var texture := NoiseTexture2D.new()
+	texture.noise = noise
+	texture.width = 256
+	texture.height = 256
+	texture.seamless = true
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.66, 0.66, 0.66))
+	gradient.set_color(1, Color(0.92, 0.92, 0.92))
 	texture.color_ramp = gradient
 	return texture
 
