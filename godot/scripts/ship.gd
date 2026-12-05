@@ -32,6 +32,48 @@ func apply_hangar_paint(paint: Color) -> void:
 	if is_instance_valid(_hull_material):
 		_hull_material.albedo_color = paint
 
+func _make_hangar_camo_texture(paint_id: String) -> ImageTexture:
+	var palettes := {
+		"olive": [Color(0.20, 0.27, 0.18), Color(0.29, 0.34, 0.22), Color(0.12, 0.17, 0.13)],
+		"woodland": [Color(0.22, 0.29, 0.18), Color(0.39, 0.34, 0.22), Color(0.12, 0.18, 0.15)],
+		"desert": [Color(0.58, 0.47, 0.31), Color(0.72, 0.62, 0.43), Color(0.36, 0.30, 0.22)],
+		"winter": [Color(0.72, 0.75, 0.73), Color(0.88, 0.88, 0.82), Color(0.43, 0.49, 0.50)],
+		"navy": [Color(0.16, 0.27, 0.34), Color(0.29, 0.38, 0.42), Color(0.09, 0.16, 0.22)],
+		"urban": [Color(0.36, 0.39, 0.38), Color(0.55, 0.55, 0.51), Color(0.22, 0.25, 0.26)]
+	}
+	var colors: Array = palettes.get(paint_id, palettes["olive"])
+	var broad_noise := FastNoiseLite.new()
+	broad_noise.seed = 731 + abs(paint_id.hash() % 10000)
+	broad_noise.frequency = 0.055
+	broad_noise.fractal_octaves = 2
+	var detail_noise := FastNoiseLite.new()
+	detail_noise.seed = broad_noise.seed + 97
+	detail_noise.frequency = 0.42
+	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	for y in range(128):
+		for x in range(128):
+			var broad := broad_noise.get_noise_2d(float(x), float(y))
+			var index := 0
+			if broad > 0.20:
+				index = 1
+			elif broad < -0.28:
+				index = 2
+			var wear := detail_noise.get_noise_2d(float(x), float(y)) * 0.055
+			var color: Color = colors[index]
+			color = Color(
+				clampf(color.r + wear, 0.0, 1.0),
+				clampf(color.g + wear, 0.0, 1.0),
+				clampf(color.b + wear, 0.0, 1.0),
+				1.0
+			)
+			image.set_pixel(x, y, color)
+	return ImageTexture.create_from_image(image)
+
+func apply_hangar_camo(paint_id: String) -> void:
+	if is_instance_valid(_hull_material):
+		_visual_material.albedo_texture = _make_hangar_camo_texture(paint_id)
+		_visual_material.albedo_color = Color.WHITE
+
 func _ready() -> void:
 	add_to_group("combat_vehicles")
 	add_to_group("naval_vehicles")
