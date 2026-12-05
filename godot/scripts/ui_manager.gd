@@ -752,7 +752,11 @@ func _hangar_paint_color(paint_id: String) -> Color:
 	return Color(0.20, 0.27, 0.18)
 
 func _apply_hangar_paint(vehicle: Node, paint_id: String) -> void:
-	if is_instance_valid(vehicle) and vehicle.has_method("apply_hangar_paint"):
+	if not is_instance_valid(vehicle):
+		return
+	if vehicle.has_method("apply_hangar_camo"):
+		vehicle.apply_hangar_camo(paint_id)
+	elif vehicle.has_method("apply_hangar_paint"):
 		vehicle.apply_hangar_paint(_hangar_paint_color(paint_id))
 
 func _apply_paint_to_current_fleet(vehicle_class: String, paint_id: String) -> void:
