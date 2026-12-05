@@ -71,8 +71,8 @@ func _make_hangar_camo_texture(paint_id: String) -> ImageTexture:
 
 func apply_hangar_camo(paint_id: String) -> void:
 	if is_instance_valid(_hull_material):
-		_visual_material.albedo_texture = _make_hangar_camo_texture(paint_id)
-		_visual_material.albedo_color = Color.WHITE
+		_hull_material.albedo_texture = _make_hangar_camo_texture(paint_id)
+		_hull_material.albedo_color = Color.WHITE
 
 func _ready() -> void:
 	add_to_group("combat_vehicles")
