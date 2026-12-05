@@ -234,5 +234,62 @@ func _run_test() -> void:
 		quit(1)
 		return
 
+	# Verify the hangar exposes all six original paint schemes.
+	var paint_options: Array = ui.call("_hangar_paint_options")
+	if paint_options.size() != 6:
+		push_error("SMOKE TEST: hangar must expose six paint schemes")
+		quit(1)
+		return
+	var expected_paints := ["olive", "woodland", "desert", "winter", "navy", "urban"]
+	for paint_id in expected_paints:
+		var found_paint := false
+		for option in paint_options:
+			if str(option.get("id", "")) == paint_id:
+				found_paint = true
+				break
+		if not found_paint:
+			push_error("SMOKE TEST: hangar paint scheme is missing: " + paint_id)
+			quit(1)
+			return
+
+	# Build a real hangar preview stage and verify its lighting/camera setup.
+	var hangar_viewport := SubViewport.new()
+	hangar_viewport.size = Vector2i(640, 360)
+	root.add_child(hangar_viewport)
+	ui.set("hangar_preview_viewport", hangar_viewport)
+	ui.call("_create_hangar_preview", "tank")
+	await process_frame
+	var hangar_stage := hangar_viewport.get_child(0) as Node3D if hangar_viewport.get_child_count() > 0 else null
+	if hangar_stage == null:
+		push_error("SMOKE TEST: hangar preview stage was not created")
+		quit(1)
+		return
+	var hangar_environment_nodes := hangar_stage.find_children("*", "WorldEnvironment", true, false)
+	var hangar_environment := hangar_environment_nodes[0] as WorldEnvironment if not hangar_environment_nodes.is_empty() else null
+	if hangar_environment == null or hangar_environment.environment == null or not hangar_environment.environment.glow_enabled:
+		push_error("SMOKE TEST: hangar cinematic environment/glow is missing")
+		quit(1)
+		return
+	var hangar_lights := hangar_stage.find_children("HangarBayLight*", "OmniLight3D", true, false)
+	if hangar_lights.size() != 3:
+		push_error("SMOKE TEST: hangar must create three overhead bay lights")
+		quit(1)
+		return
+	for bay_light_node in hangar_lights:
+		var bay_light := bay_light_node as OmniLight3D
+		if bay_light.shadow_enabled or bay_light.light_energy <= 0.0:
+			push_error("SMOKE TEST: hangar fill lights must be enabled without extra shadow cost")
+			quit(1)
+			return
+	var hangar_camera := hangar_stage.get_node_or_null("HangarInspectionCamera") as Camera3D
+	if hangar_camera == null or not hangar_camera.current or hangar_camera.near > 0.1:
+		push_error("SMOKE TEST: hangar inspection camera is missing or misconfigured")
+		quit(1)
+		return
+	if not is_instance_valid(ui.get("hangar_preview_model")):
+		push_error("SMOKE TEST: hangar 3D vehicle preview was not spawned")
+		quit(1)
+		return
+
 	print("SMOKE TEST PASSED: scene, player tank, textured armor and aircraft and ship finishes, wheel assembly, AI teams, 3 capture points, HUD and touch controls initialized")
 	quit(0)
