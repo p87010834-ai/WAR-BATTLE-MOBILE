@@ -734,11 +734,15 @@ func _build_security_page() -> void:
 
 
 func _hangar_paint_options() -> Array[Dictionary]:
+	# Original WBM paint schemes. Each scheme recolors the primary vehicle finish
+	# while retaining its procedural surface, normal and roughness textures.
 	return [
-		{"id": "olive", "name": "ОЛИВКОВЫЙ", "color": Color(0.20, 0.27, 0.18)},
-		{"id": "desert", "name": "ПЕСОЧНЫЙ", "color": Color(0.53, 0.43, 0.28)},
-		{"id": "winter", "name": "ЗИМНИЙ СВЕТЛЫЙ", "color": Color(0.66, 0.70, 0.68)},
-		{"id": "navy", "name": "МОРСКОЙ СИНИЙ", "color": Color(0.18, 0.29, 0.38)}
+		{"id": "olive", "name": "ОЛИВКОВАЯ", "color": Color(0.20, 0.27, 0.18)},
+		{"id": "woodland", "name": "ЛЕСНАЯ", "color": Color(0.25, 0.31, 0.19)},
+		{"id": "desert", "name": "ПУСТЫННАЯ", "color": Color(0.53, 0.43, 0.28)},
+		{"id": "winter", "name": "ЗИМНЯЯ", "color": Color(0.66, 0.70, 0.68)},
+		{"id": "navy", "name": "МОРСКАЯ", "color": Color(0.18, 0.29, 0.38)},
+		{"id": "urban", "name": "ГОРОДСКАЯ", "color": Color(0.36, 0.38, 0.37)}
 	]
 
 func _hangar_paint_color(paint_id: String) -> Color:
@@ -767,7 +771,7 @@ func _apply_paint_to_current_fleet(vehicle_class: String, paint_id: String) -> v
 			_apply_hangar_paint(vehicle, paint_id)
 
 func _build_hangar_paint_controls(vehicle_class: String) -> void:
-	_add_heading("ОКРАСКА ТЕХНИКИ")
+	_add_heading("КАМУФЛЯЖ И ОКРАСКА")
 	var selected_paint := str(local_data.get_value("hangar_paint", vehicle_class, "olive"))
 	_apply_paint_to_current_fleet(vehicle_class, selected_paint)
 	var paint_selector := OptionButton.new()
@@ -776,7 +780,7 @@ func _build_hangar_paint_controls(vehicle_class: String) -> void:
 	paint_selector.select( maxi(0, _hangar_paint_options().find_custom(func(option): return str(option.id) == selected_paint)) )
 	paint_selector.custom_minimum_size.y = 42
 	content_box.add_child(paint_selector)
-	_add_text("Окраска применяется к модели осмотра и союзной технике текущего класса. Выбор сохраняется локально.")
+	_add_text("Шесть оригинальных схем для текущего класса. Выбор сразу виден на 3D-модели и сохраняется локально для танков, авиации и флота.")
 	paint_selector.item_selected.connect(func(index: int):
 		var options := _hangar_paint_options()
 		var paint_id := str(options[index].id)
