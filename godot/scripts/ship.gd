@@ -433,7 +433,7 @@ func _build_ship() -> void:
 	for side in [-1.0, 1.0]:
 		_ship_box(Vector3(0.22, 0.22, 0.8), Vector3(side * 1.72, 1.28, -6.8), dark)
 		_ship_box(Vector3(0.3, 0.16, 1.2), Vector3(side * 1.35, 1.3, 6.0), steel)
-	_ship_box(Vector3(1.1, 0.16, 0.42), Vector3(0, 1.3, -9.25), deck_mat)
+	_ship_box(Vector3(1.1, 0.16, 0.42), Vector3(0, 1.3, -9.25), _deck_material)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(5.0, 2.0, 18.0)
