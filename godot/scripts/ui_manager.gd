@@ -785,6 +785,39 @@ func _build_hangar_paint_controls(vehicle_class: String) -> void:
 	paint_selector.custom_minimum_size.y = 42
 	content_box.add_child(paint_selector)
 	_add_text("Шесть оригинальных схем для текущего класса. Выбор сразу виден на 3D-модели и сохраняется локально для танков, авиации и флота.")
+	var swatch_row := HFlowContainer.new()
+	swatch_row.add_theme_constant_override("h_separation", 7)
+	swatch_row.add_theme_constant_override("v_separation", 7)
+	content_box.add_child(swatch_row)
+	for option in _hangar_paint_options():
+		var paint_id := str(option.id)
+		var swatch := Button.new()
+		swatch.text = "●"
+		swatch.tooltip_text = str(option.name)
+		swatch.custom_minimum_size = Vector2(48, 38)
+		swatch.focus_mode = Control.FOCUS_NONE
+		var swatch_style := StyleBoxFlat.new()
+		swatch_style.bg_color = option.color
+		swatch_style.border_color = ACCENT if paint_id == selected_paint else Color(0.32, 0.40, 0.42, 1.0)
+		swatch_style.set_border_width_all(3 if paint_id == selected_paint else 1)
+		swatch_style.set_corner_radius_all(5)
+		swatch.add_theme_stylebox_override("normal", swatch_style)
+		var hover_style := swatch_style.duplicate() as StyleBoxFlat
+		hover_style.border_color = Color(1.0, 0.78, 0.48, 1.0)
+		swatch.add_theme_stylebox_override("hover", hover_style)
+		swatch.add_theme_color_override("font_color", Color(0.06, 0.08, 0.08, 1.0))
+		swatch_row.add_child(swatch)
+		swatch.pressed.connect(func():
+			var options := _hangar_paint_options()
+			var index := options.find_custom(func(candidate): return str(candidate.id) == paint_id)
+			if index >= 0:
+				paint_selector.select(index)
+			local_data.set_value("hangar_paint", vehicle_class, paint_id)
+			_save_local_data()
+			_apply_hangar_paint(hangar_preview_model, paint_id)
+			_apply_paint_to_current_fleet(vehicle_class, paint_id)
+			_open_page("Ангар")
+		)
 	paint_selector.item_selected.connect(func(index: int):
 		var options := _hangar_paint_options()
 		var paint_id := str(options[index].id)
