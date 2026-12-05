@@ -329,7 +329,7 @@ func _build_ship() -> void:
 
 	# Superstructure and bridge levels.
 	_ship_box(Vector3(2.55, 1.55, 3.8), Vector3(0, 1.9, 2.2), _hull_material)
-	_ship_box(Vector3(2.05, 1.0, 2.25), Vector3(0, 3.12, 2.15), deck_mat)
+	_ship_box(Vector3(2.05, 1.0, 2.25), Vector3(0, 3.12, 2.15), _deck_material)
 	_ship_box(Vector3(2.2, 0.22, 2.45), Vector3(0, 3.72, 2.15), steel)
 	_ship_box(Vector3(2.0, 0.85, 0.16), Vector3(0, 3.15, 1.0), glass)
 	_ship_box(Vector3(0.16, 0.85, 1.65), Vector3(-1.0, 3.15, 2.15), glass)
