@@ -18,6 +18,8 @@ var gun_audio_timer := 0.0
 var is_player := false
 var target: Node3D
 var _visual_material: StandardMaterial3D
+var _control_surface_material: StandardMaterial3D
+var _fairing_material: StandardMaterial3D
 var _surface_normal_texture: NoiseTexture2D
 var _surface_roughness_texture: NoiseTexture2D
 var stall_warning := false
@@ -75,9 +77,11 @@ func _make_hangar_camo_texture(paint_id: String) -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 func apply_hangar_camo(paint_id: String) -> void:
-	if is_instance_valid(_visual_material):
-		_visual_material.albedo_texture = _make_hangar_camo_texture(paint_id)
-		_visual_material.albedo_color = Color.WHITE
+	var camo_texture := _make_hangar_camo_texture(paint_id)
+	for material in [_visual_material, _control_surface_material, _fairing_material]:
+		if is_instance_valid(material):
+			material.albedo_texture = camo_texture
+			material.albedo_color = Color.WHITE
 
 func _ready() -> void:
 	add_to_group("combat_vehicles")
@@ -428,9 +432,9 @@ func _build_aircraft() -> void:
 	_air_box(Vector3(0.08, 0.08, 0.72), Vector3(0, 0.78, 2.35), steel_air())
 
 	# Final airframe detailing: trailing-edge flaps, hinges, aerials, pitot probe and gun ports.
-	var control_surface_mat := _air_material(Color(0.17, 0.22, 0.24), 0.62, 0.58)
-	control_surface_mat.albedo_texture = _visual_material.albedo_texture
-	control_surface_mat.uv1_scale = Vector3(3.0, 3.0, 3.0)
+	_control_surface_material = _air_material(Color(0.17, 0.22, 0.24), 0.62, 0.58)
+	_control_surface_material.albedo_texture = _visual_material.albedo_texture
+	_control_surface_material.uv1_scale = Vector3(3.0, 3.0, 3.0)
 	control_surface_mat.normal_enabled = true
 	control_surface_mat.normal_texture = _surface_normal_texture
 	control_surface_mat.normal_scale = 0.16
@@ -440,7 +444,7 @@ func _build_aircraft() -> void:
 		# Segmented flap panels and hinge fairings along both wing trailing edges.
 		for flap_index in range(3):
 			var flap_x: float = side * (1.15 + float(flap_index) * 1.28)
-			var flap := _air_box(Vector3(1.12, 0.075, 0.48), Vector3(flap_x, -0.13, 0.76), control_surface_mat)
+			var flap := _air_box(Vector3(1.12, 0.075, 0.48), Vector3(flap_x, -0.13, 0.76), _control_surface_material)
 			flap.rotation.x = -0.035
 			for hinge_index in range(2):
 				_air_cylinder(0.045, 0.18, Vector3(flap_x + side * (hinge_index - 0.5) * 0.72, -0.19, 0.48), Vector3(0, 0, PI / 2.0), fastener_mat, 8)
@@ -484,15 +488,15 @@ func _build_aircraft() -> void:
 
 
 	# Airframe silhouette pass: wing-root fairings, flap-track covers and tail service details.
-	var fairing_mat := _air_material(Color(0.16, 0.19, 0.20), 0.58, 0.66)
-	fairing_mat.albedo_texture = _visual_material.albedo_texture
-	fairing_mat.uv1_scale = Vector3(3.0, 3.0, 3.0)
+	_fairing_material = _air_material(Color(0.16, 0.19, 0.20), 0.58, 0.66)
+	_fairing_material.albedo_texture = _visual_material.albedo_texture
+	_fairing_material.uv1_scale = Vector3(3.0, 3.0, 3.0)
 	fairing_mat.normal_enabled = true
 	fairing_mat.normal_texture = _surface_normal_texture
 	fairing_mat.normal_scale = 0.16
 	fairing_mat.roughness_texture = _surface_roughness_texture
 	for side in [-1.0, 1.0]:
-		_air_box(Vector3(0.62, 0.13, 1.18), Vector3(side * 1.18, -0.12, 0.18), fairing_mat)
+		_air_box(Vector3(0.62, 0.13, 1.18), Vector3(side * 1.18, -0.12, 0.18), _fairing_material)
 		for track_index in range(3):
 			var track_x: float = side * (1.55 + float(track_index) * 1.18)
 			_air_box(Vector3(0.13, 0.10, 0.62), Vector3(track_x, -0.20, 0.70), dark)
