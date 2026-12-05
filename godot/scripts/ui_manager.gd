@@ -1146,6 +1146,8 @@ func _create_hangar_preview(vehicle_class: String) -> void:
 		light_bar.position = Vector3(-7.0 + float(bar_index) * 7.0, 7.8, -1.5)
 		stage.add_child(light_bar)
 		var bay_light := OmniLight3D.new()
+		bay_light.name = "HangarBayLight%d" % bar_index
+		bay_light.shadow_enabled = false
 		bay_light.position = Vector3(-7.0 + float(bar_index) * 7.0, 7.1, -0.5)
 		bay_light.light_color = Color(0.72, 0.82, 0.92)
 		bay_light.light_energy = 1.1
@@ -1219,6 +1221,9 @@ func _create_hangar_preview(vehicle_class: String) -> void:
 	model.set_physics_process(false)
 	hangar_preview_model = model
 	var camera := Camera3D.new()
+	camera.name = "HangarInspectionCamera"
+	camera.near = 0.08
+	camera.far = 120.0
 	hangar_preview_camera = camera
 	hangar_zoom = 1.0
 	camera.current = true
