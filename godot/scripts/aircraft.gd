@@ -435,10 +435,10 @@ func _build_aircraft() -> void:
 	_control_surface_material = _air_material(Color(0.17, 0.22, 0.24), 0.62, 0.58)
 	_control_surface_material.albedo_texture = _visual_material.albedo_texture
 	_control_surface_material.uv1_scale = Vector3(3.0, 3.0, 3.0)
-	control_surface_mat.normal_enabled = true
-	control_surface_mat.normal_texture = _surface_normal_texture
-	control_surface_mat.normal_scale = 0.16
-	control_surface_mat.roughness_texture = _surface_roughness_texture
+	_control_surface_material.normal_enabled = true
+	_control_surface_material.normal_texture = _surface_normal_texture
+	_control_surface_material.normal_scale = 0.16
+	_control_surface_material.roughness_texture = _surface_roughness_texture
 	var fastener_mat := _air_material(Color(0.36, 0.39, 0.39), 0.82, 0.42)
 	for side in [-1.0, 1.0]:
 		# Segmented flap panels and hinge fairings along both wing trailing edges.
@@ -451,7 +451,7 @@ func _build_aircraft() -> void:
 		# Wing access covers and restrained fastener rows.
 		for panel_index in range(3):
 			var panel_x: float = side * (1.0 + float(panel_index) * 1.25)
-			_air_box(Vector3(0.62, 0.018, 0.34), Vector3(panel_x, -0.008, -0.35), control_surface_mat)
+			_air_box(Vector3(0.62, 0.018, 0.34), Vector3(panel_x, -0.008, -0.35), _control_surface_material)
 			for bolt_index in range(4):
 				var bolt_x: float = panel_x + (float(bolt_index) - 1.5) * 0.13
 				_air_cylinder(0.018, 0.022, Vector3(bolt_x, 0.006, -0.48), Vector3.ZERO, fastener_mat, 6)
@@ -491,10 +491,10 @@ func _build_aircraft() -> void:
 	_fairing_material = _air_material(Color(0.16, 0.19, 0.20), 0.58, 0.66)
 	_fairing_material.albedo_texture = _visual_material.albedo_texture
 	_fairing_material.uv1_scale = Vector3(3.0, 3.0, 3.0)
-	fairing_mat.normal_enabled = true
-	fairing_mat.normal_texture = _surface_normal_texture
-	fairing_mat.normal_scale = 0.16
-	fairing_mat.roughness_texture = _surface_roughness_texture
+	_fairing_material.normal_enabled = true
+	_fairing_material.normal_texture = _surface_normal_texture
+	_fairing_material.normal_scale = 0.16
+	_fairing_material.roughness_texture = _surface_roughness_texture
 	for side in [-1.0, 1.0]:
 		_air_box(Vector3(0.62, 0.13, 1.18), Vector3(side * 1.18, -0.12, 0.18), _fairing_material)
 		for track_index in range(3):
@@ -502,7 +502,7 @@ func _build_aircraft() -> void:
 			_air_box(Vector3(0.13, 0.10, 0.62), Vector3(track_x, -0.20, 0.70), dark)
 			_air_box(Vector3(0.09, 0.07, 0.46), Vector3(track_x, -0.26, 0.70), steel_air())
 		# Reinforced tailplane root and rudder hinge fairings.
-		_air_box(Vector3(0.42, 0.10, 0.48), Vector3(side * 0.82, 0.10, 2.35), fairing_mat)
+		_air_box(Vector3(0.42, 0.10, 0.48), Vector3(side * 0.82, 0.10, 2.35), _fairing_material)
 	# Two dorsal blade antennas with low-profile mounting plates.
 	for antenna_x in [-0.24, 0.24]:
 		_air_box(Vector3(0.10, 0.045, 0.28), Vector3(antenna_x, 0.45, 1.05), dark)
