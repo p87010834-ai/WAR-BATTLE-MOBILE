@@ -100,6 +100,11 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: tank camouflage texture tint was not reset")
 		quit(1)
 		return
+	var tank_plate_material := player.get("_painted_steel_material") as StandardMaterial3D
+	if tank_plate_material == null or tank_plate_material.albedo_texture != tank_material.albedo_texture:
+		push_error("SMOKE TEST: tank camouflage did not reach layered armor plates")
+		quit(1)
+		return
 	var road_wheels: Array = player.get("_road_wheels")
 	if tank_material == null or tank_material.albedo_texture == null:
 		push_error("SMOKE TEST: tank armor coating texture was not created")
@@ -167,6 +172,16 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: aircraft desert camouflage texture was not generated")
 		quit(1)
 		return
+	var aircraft_control_material := aircraft.get("_control_surface_material") as StandardMaterial3D
+	var aircraft_fairing_material := aircraft.get("_fairing_material") as StandardMaterial3D
+	if aircraft_control_material == null or aircraft_control_material.albedo_texture != aircraft_material.albedo_texture:
+		push_error("SMOKE TEST: aircraft camouflage did not reach control surfaces")
+		quit(1)
+		return
+	if aircraft_fairing_material == null or aircraft_fairing_material.albedo_texture != aircraft_material.albedo_texture:
+		push_error("SMOKE TEST: aircraft camouflage did not reach wing and tail fairings")
+		quit(1)
+		return
 
 	# Instantiate the ship and verify the hull/deck surface texture is present.
 	var ship := WbmShip.new()
@@ -192,6 +207,11 @@ func _run_test() -> void:
 	ship.apply_hangar_camo("navy")
 	if ship_hull_material.albedo_texture == ship_texture or ship_hull_material.albedo_texture == null:
 		push_error("SMOKE TEST: ship naval camouflage texture was not generated")
+		quit(1)
+		return
+	var ship_deck_material := ship.get("_deck_material") as StandardMaterial3D
+	if ship_deck_material == null or ship_deck_material.albedo_texture != ship_hull_material.albedo_texture:
+		push_error("SMOKE TEST: ship camouflage did not reach the deck")
 		quit(1)
 		return
 
