@@ -81,6 +81,16 @@ func _run_test() -> void:
 
 	# Verify the current tank visual-material pass is actually instantiated.
 	var tank_material := player.get("hull_material") as StandardMaterial3D
+	var tank_texture := tank_material.albedo_texture if tank_material != null else null
+	player.apply_hangar_paint(Color(0.53, 0.43, 0.28))
+	if tank_material == null or tank_material.albedo_color != Color(0.53, 0.43, 0.28):
+		push_error("SMOKE TEST: tank desert paint was not applied to the primary armor")
+		quit(1)
+		return
+	if tank_material.albedo_texture != tank_texture or tank_texture == null:
+		push_error("SMOKE TEST: tank paint removed the procedural armor texture")
+		quit(1)
+		return
 	var road_wheels: Array = player.get("_road_wheels")
 	if tank_material == null or tank_material.albedo_texture == null:
 		push_error("SMOKE TEST: tank armor coating texture was not created")
@@ -134,7 +144,11 @@ func _run_test() -> void:
 		quit(1)
 		return
 	var aircraft_texture := aircraft_material.albedo_texture
-	aircraft.apply_hangar_paint(Color(0.35, 0.42, 0.30))
+	aircraft.apply_hangar_paint(Color(0.25, 0.31, 0.19))
+	if aircraft_material.albedo_color != Color(0.25, 0.31, 0.19):
+		push_error("SMOKE TEST: aircraft woodland paint was not applied")
+		quit(1)
+		return
 	if aircraft_material.albedo_texture != aircraft_texture:
 		push_error("SMOKE TEST: aircraft hangar paint unexpectedly removed its surface texture")
 		quit(1)
@@ -152,7 +166,11 @@ func _run_test() -> void:
 		quit(1)
 		return
 	var ship_texture := ship_hull_material.albedo_texture
-	ship.apply_hangar_paint(Color(0.31, 0.36, 0.30))
+	ship.apply_hangar_paint(Color(0.18, 0.29, 0.38))
+	if ship_hull_material.albedo_color != Color(0.18, 0.29, 0.38):
+		push_error("SMOKE TEST: ship naval paint was not applied")
+		quit(1)
+		return
 	if ship_hull_material.albedo_texture != ship_texture:
 		push_error("SMOKE TEST: ship hangar paint unexpectedly removed its surface texture")
 		quit(1)
