@@ -17,6 +17,7 @@ var ai_fire_timer := 0.0
 var turret: Node3D
 var muzzle: Marker3D
 var hull_material: StandardMaterial3D
+var _painted_steel_material: StandardMaterial3D
 var engine_damaged := false
 var track_damaged := false
 var gun_disabled_left := 0.0
@@ -68,9 +69,13 @@ func _make_hangar_camo_texture(paint_id: String) -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 func apply_hangar_camo(paint_id: String) -> void:
+	var camo_texture := _make_hangar_camo_texture(paint_id)
 	if is_instance_valid(hull_material):
-		hull_material.albedo_texture = _make_hangar_camo_texture(paint_id)
+		hull_material.albedo_texture = camo_texture
 		hull_material.albedo_color = Color.WHITE
+	if is_instance_valid(_painted_steel_material):
+		_painted_steel_material.albedo_texture = camo_texture
+		_painted_steel_material.albedo_color = Color.WHITE
 
 func _ready() -> void:
 	add_to_group("combat_vehicles")
@@ -103,16 +108,16 @@ func _build_vehicle() -> void:
 	hull_material.uv1_scale = Vector3(3.2, 3.2, 3.2)
 	var armor_shadow := _make_material(Color(0.13, 0.18, 0.13) if team == 0 else Color(0.25, 0.12, 0.10), 0.18, 0.91)
 	var armor_edge := _make_material(Color(0.29, 0.34, 0.25) if team == 0 else Color(0.39, 0.22, 0.17), 0.36, 0.72)
-	var painted_steel := _make_material(Color(0.19, 0.25, 0.17) if team == 0 else Color(0.31, 0.15, 0.12), 0.30, 0.82)
-	painted_steel.albedo_texture = armor_surface_texture
-	painted_steel.uv1_scale = Vector3(2.4, 2.4, 2.4)
+	_painted_steel_material = _make_material(Color(0.19, 0.25, 0.17) if team == 0 else Color(0.31, 0.15, 0.12), 0.30, 0.82)
+	_painted_steel_material.albedo_texture = armor_surface_texture
+	_painted_steel_material.uv1_scale = Vector3(2.4, 2.4, 2.4)
 
 	_add_box(self, Vector3(3.0, 0.9, 4.35), Vector3(0, 1.05, 0), hull_material)
 	_add_box(self, Vector3(2.45, 0.48, 3.05), Vector3(0, 1.68, 0.18), hull_material)
 	_add_box(self, Vector3(2.8, 0.18, 3.8), Vector3(0, 1.48, 0), hull_material)
 	# Layered armor plates and subtle raised edges break up the large flat hull faces.
 	for side in [-1.0, 1.0]:
-		var upper_plate := _add_box(self, Vector3(0.075, 0.43, 2.45), Vector3(side * 1.515, 1.12, -0.05), painted_steel)
+		var upper_plate := _add_box(self, Vector3(0.075, 0.43, 2.45), Vector3(side * 1.515, 1.12, -0.05), _painted_steel_material)
 		upper_plate.rotation.z = side * -0.035
 		_add_box(self, Vector3(0.028, 0.035, 2.28), Vector3(side * 1.558, 1.34, -0.05), armor_edge)
 		for seam_index in range(3):
