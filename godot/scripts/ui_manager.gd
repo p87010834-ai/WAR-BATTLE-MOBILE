@@ -1073,7 +1073,11 @@ func _create_hangar_preview(vehicle_class: String) -> void:
 	environment.background_color = Color(0.025, 0.045, 0.06)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.56, 0.62, 0.68)
-	environment.ambient_light_energy = 0.8
+	environment.ambient_light_energy = 0.95
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.32
+	environment.glow_bloom = 0.12
 	world_env.environment = environment
 	stage.add_child(world_env)
 	var key_light := DirectionalLight3D.new()
@@ -1097,7 +1101,8 @@ func _create_hangar_preview(vehicle_class: String) -> void:
 	floor.mesh = floor_mesh
 	var floor_material := StandardMaterial3D.new()
 	floor_material.albedo_color = Color(0.075, 0.095, 0.105)
-	floor_material.roughness = 0.92
+	floor_material.roughness = 0.82
+	floor_material.metallic = 0.12
 	floor.material_override = floor_material
 	floor.position.y = -0.15
 	stage.add_child(floor)
@@ -1113,6 +1118,53 @@ func _create_hangar_preview(vehicle_class: String) -> void:
 		mark.material_override = marking_mat
 		mark.position = Vector3(-10.0 + float(mark_index) * 2.85, -0.135, -8.0)
 		stage.add_child(mark)
+
+	# Enclosed service-bay backdrop gives the vehicle a readable silhouette.
+	var rear_wall := MeshInstance3D.new()
+	var rear_mesh := BoxMesh.new()
+	rear_mesh.size = Vector3(30.0, 9.0, 0.35)
+	rear_wall.mesh = rear_mesh
+	var wall_material := StandardMaterial3D.new()
+	wall_material.albedo_color = Color(0.035, 0.055, 0.065)
+	wall_material.metallic = 0.32
+	wall_material.roughness = 0.76
+	rear_wall.material_override = wall_material
+	rear_wall.position = Vector3(0.0, 4.35, -11.5)
+	stage.add_child(rear_wall)
+	# Recessed overhead light bars; emissive strips are decorative, area lights do the illumination.
+	for bar_index in range(3):
+		var light_bar := MeshInstance3D.new()
+		var bar_mesh := BoxMesh.new()
+		bar_mesh.size = Vector3(7.5, 0.045, 0.16)
+		light_bar.mesh = bar_mesh
+		var bar_material := StandardMaterial3D.new()
+		bar_material.albedo_color = Color(0.62, 0.72, 0.78)
+		bar_material.emission_enabled = true
+		bar_material.emission = Color(0.48, 0.66, 0.78)
+		bar_material.emission_energy_multiplier = 1.35
+		light_bar.material_override = bar_material
+		light_bar.position = Vector3(-7.0 + float(bar_index) * 7.0, 7.8, -1.5)
+		stage.add_child(light_bar)
+		var bay_light := OmniLight3D.new()
+		bay_light.position = Vector3(-7.0 + float(bar_index) * 7.0, 7.1, -0.5)
+		bay_light.light_color = Color(0.72, 0.82, 0.92)
+		bay_light.light_energy = 1.1
+		bay_light.omni_range = 13.0
+		stage.add_child(bay_light)
+	# Orange service markers on the rear wall reinforce the WBM hangar identity.
+	for marker_index in range(4):
+		var wall_marker := MeshInstance3D.new()
+		var marker_mesh := BoxMesh.new()
+		marker_mesh.size = Vector3(0.8, 0.055, 0.045)
+		wall_marker.mesh = marker_mesh
+		var marker_material := StandardMaterial3D.new()
+		marker_material.albedo_color = ACCENT
+		marker_material.emission_enabled = true
+		marker_material.emission = ACCENT.darkened(0.12)
+		marker_material.emission_energy_multiplier = 0.55
+		wall_marker.material_override = marker_material
+		wall_marker.position = Vector3(-9.0 + float(marker_index) * 6.0, 5.2, -11.28)
+		stage.add_child(wall_marker)
 
 	# Raised inspection turntable with restrained WBM orange guide rings.
 	var pedestal := MeshInstance3D.new()
