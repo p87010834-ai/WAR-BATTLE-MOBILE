@@ -91,6 +91,15 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: tank paint removed the procedural armor texture")
 		quit(1)
 		return
+	player.apply_hangar_camo("woodland")
+	if tank_material.albedo_texture == tank_texture or tank_material.albedo_texture == null:
+		push_error("SMOKE TEST: tank woodland camouflage texture was not generated")
+		quit(1)
+		return
+	if tank_material.albedo_color != Color.WHITE:
+		push_error("SMOKE TEST: tank camouflage texture tint was not reset")
+		quit(1)
+		return
 	var road_wheels: Array = player.get("_road_wheels")
 	if tank_material == null or tank_material.albedo_texture == null:
 		push_error("SMOKE TEST: tank armor coating texture was not created")
@@ -153,6 +162,11 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: aircraft hangar paint unexpectedly removed its surface texture")
 		quit(1)
 		return
+	aircraft.apply_hangar_camo("desert")
+	if aircraft_material.albedo_texture == aircraft_texture or aircraft_material.albedo_texture == null:
+		push_error("SMOKE TEST: aircraft desert camouflage texture was not generated")
+		quit(1)
+		return
 
 	# Instantiate the ship and verify the hull/deck surface texture is present.
 	var ship := WbmShip.new()
@@ -173,6 +187,11 @@ func _run_test() -> void:
 		return
 	if ship_hull_material.albedo_texture != ship_texture:
 		push_error("SMOKE TEST: ship hangar paint unexpectedly removed its surface texture")
+		quit(1)
+		return
+	ship.apply_hangar_camo("navy")
+	if ship_hull_material.albedo_texture == ship_texture or ship_hull_material.albedo_texture == null:
+		push_error("SMOKE TEST: ship naval camouflage texture was not generated")
 		quit(1)
 		return
 
