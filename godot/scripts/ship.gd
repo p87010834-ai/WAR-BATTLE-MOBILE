@@ -24,6 +24,7 @@ var _destroyed_emitted := false
 var repair_tick := 0.0
 var wake_timer := 0.0
 var _hull_material: StandardMaterial3D
+var _deck_material: StandardMaterial3D
 var _visual_root: Node3D
 var _wave_phase := 0.0
 var _turn_visual := 0.0
@@ -70,9 +71,11 @@ func _make_hangar_camo_texture(paint_id: String) -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 func apply_hangar_camo(paint_id: String) -> void:
-	if is_instance_valid(_hull_material):
-		_hull_material.albedo_texture = _make_hangar_camo_texture(paint_id)
-		_hull_material.albedo_color = Color.WHITE
+	var camo_texture := _make_hangar_camo_texture(paint_id)
+	for material in [_hull_material, _deck_material]:
+		if is_instance_valid(material):
+			material.albedo_texture = camo_texture
+			material.albedo_color = Color.WHITE
 
 func _ready() -> void:
 	add_to_group("combat_vehicles")
@@ -309,9 +312,9 @@ func _build_ship() -> void:
 	var ship_surface_texture := _make_ship_surface_texture()
 	_hull_material.albedo_texture = ship_surface_texture
 	_hull_material.uv1_scale = Vector3(2.8, 2.8, 2.8)
-	var deck_mat := _ship_material(Color(0.27, 0.29, 0.27), 0.16, 0.9)
-	deck_mat.albedo_texture = ship_surface_texture
-	deck_mat.uv1_scale = Vector3(4.5, 4.5, 4.5)
+	_deck_material = _ship_material(Color(0.27, 0.29, 0.27), 0.16, 0.9)
+	_deck_material.albedo_texture = ship_surface_texture
+	_deck_material.uv1_scale = Vector3(4.5, 4.5, 4.5)
 	var dark := _ship_material(Color(0.075, 0.09, 0.095), 0.65, 0.52)
 	var steel := _ship_material(Color(0.38, 0.40, 0.38), 0.78, 0.4)
 	var glass := _ship_material(Color(0.035, 0.13, 0.17), 0.72, 0.18)
@@ -321,7 +324,7 @@ func _build_ship() -> void:
 	_ship_box(Vector3(3.5, 1.25, 3.6), Vector3(0, 0.08, -7.45), _hull_material)
 	_ship_box(Vector3(2.8, 1.0, 2.2), Vector3(0, 0.12, -9.85), _hull_material)
 	_ship_box(Vector3(3.9, 1.35, 3.2), Vector3(0, 0.05, 7.2), _hull_material)
-	_ship_box(Vector3(4.0, 0.28, 14.0), Vector3(0, 0.94, 0.1), deck_mat)
+	_ship_box(Vector3(4.0, 0.28, 14.0), Vector3(0, 0.94, 0.1), _deck_material)
 	_ship_box(Vector3(2.7, 0.3, 2.8), Vector3(0, 1.12, -7.4), steel)
 
 	# Superstructure and bridge levels.
