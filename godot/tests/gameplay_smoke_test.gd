@@ -12,6 +12,7 @@ func _run_test() -> void:
 		quit(1)
 		return
 	root.add_child(game)
+	current_scene = game
 	await process_frame
 	await process_frame
 	await create_timer(1.0).timeout
@@ -49,6 +50,24 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: initial vehicle mode is not tank")
 		quit(1)
 		return
+
+	# Verify the hangar paint selection is saved per vehicle class and can be reloaded.
+	var ui_data := ui.get("local_data") as ConfigFile
+	var ui_data_path := str(ui.get("local_data_path"))
+	if ui_data == null or ui_data_path.is_empty():
+		push_error("SMOKE TEST: hangar local settings are unavailable")
+		quit(1)
+		return
+	var previous_tank_paint := str(ui_data.get_value("hangar_paint", "tank", "olive"))
+	ui_data.set_value("hangar_paint", "tank", "winter")
+	ui.call("_save_local_data")
+	var reloaded_ui_data := ConfigFile.new()
+	if reloaded_ui_data.load(ui_data_path) != OK or str(reloaded_ui_data.get_value("hangar_paint", "tank", "")) != "winter":
+		push_error("SMOKE TEST: hangar paint selection was not persisted")
+		quit(1)
+		return
+	ui_data.set_value("hangar_paint", "tank", previous_tank_paint)
+	ui.call("_save_local_data")
 
 	# Verify the mobile battlefield lighting rig is instantiated and configured.
 	var world_environments := game.find_children("*", "WorldEnvironment", true, false)
