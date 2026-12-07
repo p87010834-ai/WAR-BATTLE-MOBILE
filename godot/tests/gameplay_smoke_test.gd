@@ -306,6 +306,10 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: hangar inspection camera is missing or misconfigured")
 		quit(1)
 		return
+	if hangar_camera.fov > 38.0:
+		push_error("SMOKE TEST: hangar vehicle framing is too wide; model would appear undersized")
+		quit(1)
+		return
 	var preview_model := ui.get("hangar_preview_model") as Node3D
 	if not is_instance_valid(preview_model):
 		push_error("SMOKE TEST: hangar 3D vehicle preview was not spawned")
