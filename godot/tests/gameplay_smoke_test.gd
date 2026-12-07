@@ -2,6 +2,17 @@ extends SceneTree
 
 const MAIN_SCENE = preload("res://scenes/main.tscn")
 
+func _verify_camo_texture(texture: Texture2D, label: String) -> bool:
+	var image_texture := texture as ImageTexture
+	if image_texture == null:
+		push_error("SMOKE TEST: " + label + " camouflage is not an ImageTexture")
+		return false
+	var image := image_texture.get_image()
+	if image == null or image.get_width() != 128 or image.get_height() != 128:
+		push_error("SMOKE TEST: " + label + " camouflage texture must be 128x128")
+		return false
+	return true
+
 func _initialize() -> void:
 	call_deferred("_run_test")
 
@@ -115,6 +126,9 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: tank woodland camouflage texture was not generated")
 		quit(1)
 		return
+	if not _verify_camo_texture(tank_material.albedo_texture, "tank"):
+		quit(1)
+		return
 	if tank_material.albedo_color != Color.WHITE:
 		push_error("SMOKE TEST: tank camouflage texture tint was not reset")
 		quit(1)
@@ -191,6 +205,9 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: aircraft desert camouflage texture was not generated")
 		quit(1)
 		return
+	if not _verify_camo_texture(aircraft_material.albedo_texture, "aircraft"):
+		quit(1)
+		return
 	var aircraft_control_material := aircraft.get("_control_surface_material") as StandardMaterial3D
 	var aircraft_fairing_material := aircraft.get("_fairing_material") as StandardMaterial3D
 	if aircraft_control_material == null or aircraft_control_material.albedo_texture != aircraft_material.albedo_texture:
@@ -226,6 +243,9 @@ func _run_test() -> void:
 	ship.apply_hangar_camo("navy")
 	if ship_hull_material.albedo_texture == ship_texture or ship_hull_material.albedo_texture == null:
 		push_error("SMOKE TEST: ship naval camouflage texture was not generated")
+		quit(1)
+		return
+	if not _verify_camo_texture(ship_hull_material.albedo_texture, "ship"):
 		quit(1)
 		return
 	var ship_deck_material := ship.get("_deck_material") as StandardMaterial3D
@@ -286,8 +306,21 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: hangar inspection camera is missing or misconfigured")
 		quit(1)
 		return
-	if not is_instance_valid(ui.get("hangar_preview_model")):
+	var preview_model := ui.get("hangar_preview_model") as Node3D
+	if not is_instance_valid(preview_model):
 		push_error("SMOKE TEST: hangar 3D vehicle preview was not spawned")
+		quit(1)
+		return
+	if preview_model.is_processing() or preview_model.is_physics_processing():
+		push_error("SMOKE TEST: hangar preview vehicle must not run combat processing")
+		quit(1)
+		return
+	if preview_model.is_in_group("combat_vehicles") or preview_model.is_in_group("naval_vehicles"):
+		push_error("SMOKE TEST: hangar preview vehicle leaked into combat groups")
+		quit(1)
+		return
+	if hangar_viewport.render_target_update_mode != SubViewport.UPDATE_WHEN_VISIBLE:
+		push_error("SMOKE TEST: hangar viewport must stop rendering while hidden")
 		quit(1)
 		return
 
