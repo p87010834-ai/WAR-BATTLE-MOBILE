@@ -50,11 +50,12 @@ func _build_interface() -> void:
 	_style_button(open_button, Color(0.43, 0.20, 0.08, 0.96))
 	add_child(open_button)
 	open_button.pressed.connect(_show_menu)
+	open_button.visible = false
 
 	overlay = ColorRect.new()
 	overlay.color = Color(0.008, 0.014, 0.02, 0.91)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.visible = false
+	overlay.visible = true
 	add_child(overlay)
 
 	var margin := MarginContainer.new()
@@ -182,8 +183,11 @@ func _show_menu() -> void:
 
 func _hide_menu() -> void:
 	overlay.visible = false
-	if is_instance_valid(game_manager) and not game_manager.match_over:
-		get_tree().paused = false
+	if is_instance_valid(game_manager):
+		if not is_instance_valid(game_manager.player):
+			game_manager.start_match()
+		else:
+			get_tree().paused = false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
@@ -419,8 +423,15 @@ func _build_battle_selection_page() -> void:
 		if err != OK:
 			_add_text("Не удалось сохранить параметры боя: %s" % error_string(err))
 			return
-		get_tree().paused = false
-		get_tree().reload_current_scene()
+		game_manager.battle_type = battle_type.get_selected_id()
+		game_manager.game_mode = mode.get_selected_id()
+		game_manager.team_size = team_size.get_item_id(team_size.selected)
+		overlay.visible = false
+		if not is_instance_valid(game_manager.player):
+			game_manager.start_match()
+		else:
+			get_tree().paused = false
+			get_tree().reload_current_scene()
 	)
 	_add_action("НАЗАД В ГЛАВНОЕ МЕНЮ", _open_page.bind("Главное меню"))
 
@@ -558,7 +569,7 @@ func _build_main_menu_page() -> void:
 		["ДОСТИЖЕНИЯ", _open_page.bind("Достижения")],
 		["ДРУЗЬЯ", _open_page.bind("Друзья")],
 		["НАСТРОЙКИ", _open_page.bind("Настройки")],
-		["ПЕРЕЗАПУСК", _restart_match]
+		["ВЫБОР БОЯ", _open_page.bind("Выбор боя")]
 	]
 	for item in action_items:
 		var button := Button.new()
