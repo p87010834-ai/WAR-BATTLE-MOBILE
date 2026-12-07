@@ -899,9 +899,9 @@ func _build_hangar_page() -> void:
 	viewport_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	preview_frame.add_child(viewport_container)
 	hangar_preview_viewport = SubViewport.new()
-	hangar_preview_viewport.size = Vector2i(1000, 560)
+	hangar_preview_viewport.size = Vector2i(720, 405)
 	hangar_preview_viewport.own_world_3d = true
-	hangar_preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	hangar_preview_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	viewport_container.add_child(hangar_preview_viewport)
 	viewport_container.mouse_filter = Control.MOUSE_FILTER_STOP
 	viewport_container.gui_input.connect(_on_hangar_preview_input)
