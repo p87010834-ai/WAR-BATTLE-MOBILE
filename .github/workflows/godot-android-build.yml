@@ -24,6 +24,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Fetch licensed 3D environment asset pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/petroulacl/fps-buildings-env-kit.git /tmp/wbm-env-kit
+          git -C /tmp/wbm-env-kit sparse-checkout set buildings environment props
+          mkdir -p godot/assets/world_environment
+          cp -a /tmp/wbm-env-kit/buildings godot/assets/world_environment/
+          cp -a /tmp/wbm-env-kit/environment godot/assets/world_environment/
+          cp -a /tmp/wbm-env-kit/props godot/assets/world_environment/
+          cp /tmp/wbm-env-kit/README.md godot/assets/world_environment/SOURCE_README.md
+          du -sh godot/assets/world_environment
+          find godot/assets/world_environment -type f | wc -l
+
       - name: Install Java 17
         uses: actions/setup-java@v4
         with:
