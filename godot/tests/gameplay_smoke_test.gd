@@ -8,8 +8,8 @@ func _verify_camo_texture(texture: Texture2D, label: String) -> bool:
 		push_error("SMOKE TEST: " + label + " camouflage is not an ImageTexture")
 		return false
 	var image := image_texture.get_image()
-	if image == null or image.get_width() != 128 or image.get_height() != 128:
-		push_error("SMOKE TEST: " + label + " camouflage texture must be 128x128")
+	if image == null or image.get_width() != 512 or image.get_height() != 512:
+		push_error("SMOKE TEST: " + label + " camouflage texture must be 512x512")
 		return false
 	return true
 
