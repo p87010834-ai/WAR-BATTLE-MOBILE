@@ -81,6 +81,21 @@ jobs:
       - name: Import and parse Godot project
         run: godot --headless --editor --path godot --quit
 
+      - name: Verify real graphics asset payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d godot/assets/world_environment/buildings
+          test -d godot/assets/world_environment/environment
+          test -d godot/assets/world_environment/props
+          ASSET_BYTES=$(du -sb godot/assets/world_environment | cut -f1)
+          ASSET_FILES=$(find godot/assets/world_environment -type f | wc -l)
+          echo "Imported environment asset bytes: $ASSET_BYTES"
+          echo "Imported environment asset files: $ASSET_FILES"
+          # Fail instead of silently shipping a tiny APK without the downloaded pack.
+          test "$ASSET_BYTES" -ge 500000000
+          test "$ASSET_FILES" -ge 100
+
       - name: Validate every GDScript file
         shell: bash
         run: |
@@ -115,7 +130,12 @@ jobs:
         run: |
           mkdir -p godot/build
           godot --headless --path godot --export-debug "Android" "$GITHUB_WORKSPACE/godot/build/WAR_BATTLE_MOBILE.apk"
-          test -s "$GITHUB_WORKSPACE/godot/build/WAR_BATTLE_MOBILE.apk"
+          APK="$GITHUB_WORKSPACE/godot/build/WAR_BATTLE_MOBILE.apk"
+          test -s "$APK"
+          APK_BYTES=$(stat -c%s "$APK")
+          echo "Final Android APK bytes: $APK_BYTES"
+          # Ensure the external graphics pack actually made it into the exported package.
+          test "$APK_BYTES" -ge 100000000
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
