@@ -28,8 +28,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/petroulacl/fps-buildings-env-kit.git /tmp/wbm-env-kit
+          git clone --filter=blob:none --no-checkout --sparse https://github.com/petroulacl/fps-buildings-env-kit.git /tmp/wbm-env-kit
           git -C /tmp/wbm-env-kit sparse-checkout set buildings environment props
+          git -C /tmp/wbm-env-kit fetch --depth 1 origin 1dd8e932402deb82422920df2e7fd079391e55d3
+          git -C /tmp/wbm-env-kit checkout --detach FETCH_HEAD
           mkdir -p godot/assets/world_environment
           cp -a /tmp/wbm-env-kit/buildings godot/assets/world_environment/
           cp -a /tmp/wbm-env-kit/environment godot/assets/world_environment/
