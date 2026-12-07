@@ -48,16 +48,19 @@ func _make_hangar_camo_texture(paint_id: String) -> ImageTexture:
 	var detail_noise := FastNoiseLite.new()
 	detail_noise.seed = broad_noise.seed + 97
 	detail_noise.frequency = 0.42
-	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
-	for y in range(128):
-		for x in range(128):
+	var image := Image.create(512, 512, false, Image.FORMAT_RGBA8)
+	var micro_noise := FastNoiseLite.new()
+	micro_noise.seed = broad_noise.seed + 211
+	micro_noise.frequency = 1.65
+	for y in range(512):
+		for x in range(512):
 			var broad := broad_noise.get_noise_2d(float(x), float(y))
 			var index := 0
 			if broad > 0.20:
 				index = 1
 			elif broad < -0.28:
 				index = 2
-			var wear := detail_noise.get_noise_2d(float(x), float(y)) * 0.055
+			var wear := detail_noise.get_noise_2d(float(x), float(y)) * 0.045 + micro_noise.get_noise_2d(float(x), float(y)) * 0.018
 			var color: Color = colors[index]
 			color = Color(
 				clampf(color.r + wear, 0.0, 1.0),
@@ -129,14 +132,14 @@ func _build_vehicle() -> void:
 	var rubber := _make_material(Color(0.025, 0.029, 0.027), 0.0, 0.99)
 	# Rubber and exposed steel use different fine-grain patterns so their
 	# response to hangar and battlefield lighting is visibly distinct.
-	var rubber_texture := _make_surface_texture(0.19, Color(0.88, 0.88, 0.88), Color(1.0, 1.0, 1.0), 128)
+	var rubber_texture := _make_surface_texture(0.19, Color(0.88, 0.88, 0.88), Color(1.0, 1.0, 1.0), 256)
 	rubber.albedo_texture = rubber_texture
 	rubber.uv1_scale = Vector3(3.0, 3.0, 3.0)
 
 	# Individually modeled track shoes: segmented links around both track runs.
 	var track_steel := _make_material(Color(0.075, 0.083, 0.078), 0.38, 0.82)
 	var track_ridge := _make_material(Color(0.17, 0.18, 0.16), 0.56, 0.64)
-	var track_texture := _make_surface_texture(0.14, Color(0.70, 0.70, 0.70), Color(1.0, 1.0, 1.0), 192)
+	var track_texture := _make_surface_texture(0.14, Color(0.70, 0.70, 0.70), Color(1.0, 1.0, 1.0), 512)
 	track_steel.albedo_texture = track_texture
 	track_steel.uv1_scale = Vector3(2.2, 2.2, 2.2)
 	track_ridge.albedo_texture = track_texture
@@ -328,14 +331,14 @@ func _build_vehicle() -> void:
 	_add_cylinder(turret, 0.018, 1.65, Vector3(-0.78, 1.76, 0.72), Vector3(0.04, 0, 0), steel, 6)
 
 func _make_armor_surface_texture() -> NoiseTexture2D:
-	return _make_surface_texture(0.085, Color(0.76, 0.76, 0.76), Color(1.0, 1.0, 1.0), 256)
+	return _make_surface_texture(0.085, Color(0.76, 0.76, 0.76), Color(1.0, 1.0, 1.0), 512)
 
 func _make_surface_texture(frequency: float, low: Color, high: Color, texture_size: int = 256) -> NoiseTexture2D:
 	var noise := FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	noise.frequency = frequency
-	noise.fractal_octaves = 3
-	noise.fractal_gain = 0.42
+	noise.fractal_octaves = 5
+	noise.fractal_gain = 0.38
 	var ramp := Gradient.new()
 	ramp.set_color(0, low)
 	ramp.set_color(1, high)
