@@ -62,10 +62,23 @@ func _ready() -> void:
 	battle_type = clampi(int(match_config.get_value("match", "battle_type", 0)), 0, 3)
 	game_mode = clampi(int(match_config.get_value("match", "game_mode", 0)), 0, 1)
 	team_size = clampi(int(match_config.get_value("match", "team_size", 3)), 1, 10)
+	# The first launch opens the operations lobby. A battle is created only
+	# after the player confirms a mode in the menu.
+	var game_ui := CanvasLayer.new()
+	game_ui.name = "GameUIManager"
+	game_ui.set_script(load("res://scripts/ui_manager.gd"))
+	add_child(game_ui)
+	get_tree().paused = true
+
+func start_match() -> void:
+	if is_instance_valid(player):
+		return
+	get_tree().paused = false
 	_build_hud()
 	if game_mode == 0:
 		_build_capture_points()
 	_spawn_match()
+	replay_recorder.start_recording()
 
 func _process(delta: float) -> void:
 	if match_over:
@@ -483,9 +496,6 @@ func _build_hud() -> void:
 	var touch_controls := CanvasLayer.new()
 	touch_controls.set_script(load("res://scripts/mobile_controls.gd"))
 	add_child(touch_controls)
-	var game_ui := CanvasLayer.new()
-	game_ui.set_script(load("res://scripts/ui_manager.gd"))
-	add_child(game_ui)
 
 func _make_label(parent: Control, value: String, at: Vector2, font_size: int, color: Color) -> Label:
 	var label := Label.new()
