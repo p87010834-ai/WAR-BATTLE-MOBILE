@@ -109,21 +109,21 @@ func _build_interface() -> void:
 	nav_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nav_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	if compact_layout:
-		nav_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		nav_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 		nav_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		nav_scroll.custom_minimum_size.y = 46
 		body_column.add_child(nav_scroll)
 		var nav_row := HBoxContainer.new()
-		nav_row.add_theme_constant_override("separation", 5)
+		nav_row.add_theme_constant_override("separation", 4)
 		nav_scroll.add_child(nav_row)
 		for page in PAGES:
 			var nav_button := Button.new()
 			nav_button.text = page
 			nav_button.add_to_group("wbm_navigation_buttons")
 			nav_button.set_meta("wbm_page", page)
-			nav_button.custom_minimum_size = Vector2(92, 40)
+			nav_button.custom_minimum_size = Vector2(82, 40)
 			nav_button.focus_mode = Control.FOCUS_NONE
-			nav_button.add_theme_font_size_override("font_size", 11)
+			nav_button.add_theme_font_size_override("font_size", 10)
 			_style_button(nav_button, Color(0.12, 0.17, 0.19, 1))
 			nav_row.add_child(nav_button)
 			nav_button.pressed.connect(_open_page.bind(page))
@@ -884,7 +884,7 @@ func _build_hangar_page() -> void:
 	heading_row.add_child(level_tag)
 
 	var preview_frame := PanelContainer.new()
-	preview_frame.custom_minimum_size = Vector2(0, 270 if compact_layout else 390)
+	preview_frame.custom_minimum_size = Vector2(0, 330 if compact_layout else 440)
 	preview_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var preview_style := StyleBoxFlat.new()
 	preview_style.bg_color = Color(0.012, 0.024, 0.032, 1.0)
@@ -1229,13 +1229,13 @@ func _create_hangar_preview(vehicle_class: String) -> void:
 	camera.current = true
 	match vehicle_class:
 		"aircraft":
-			camera.position = Vector3(9, 5.2, 12)
+			camera.position = Vector3(8, 4.8, 9.5)
 		"ship":
-			camera.position = Vector3(14, 7.5, 17)
+			camera.position = Vector3(10, 6.0, 12)
 		_:
-			camera.position = Vector3(8, 5.5, 10)
-	camera.look_at(Vector3(0, 1.1, 0), Vector3.UP)
-	camera.fov = 43
+			camera.position = Vector3(5.5, 3.8, 6.2)
+	camera.look_at(Vector3(0, 1.0, 0), Vector3.UP)
+	camera.fov = 34 if vehicle_class == "tank" else 38
 	stage.add_child(camera)
 
 func _open_hangar_details(vehicle_class: String) -> void:
