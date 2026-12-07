@@ -50,16 +50,19 @@ func _make_hangar_camo_texture(paint_id: String) -> ImageTexture:
 	var detail_noise := FastNoiseLite.new()
 	detail_noise.seed = broad_noise.seed + 97
 	detail_noise.frequency = 0.42
-	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
-	for y in range(128):
-		for x in range(128):
+	var image := Image.create(512, 512, false, Image.FORMAT_RGBA8)
+	var micro_noise := FastNoiseLite.new()
+	micro_noise.seed = broad_noise.seed + 211
+	micro_noise.frequency = 1.65
+	for y in range(512):
+		for x in range(512):
 			var broad := broad_noise.get_noise_2d(float(x), float(y))
 			var index := 0
 			if broad > 0.20:
 				index = 1
 			elif broad < -0.28:
 				index = 2
-			var wear := detail_noise.get_noise_2d(float(x), float(y)) * 0.055
+			var wear := detail_noise.get_noise_2d(float(x), float(y)) * 0.045 + micro_noise.get_noise_2d(float(x), float(y)) * 0.018
 			var color: Color = colors[index]
 			color = Color(
 				clampf(color.r + wear, 0.0, 1.0),
@@ -511,12 +514,12 @@ func _make_ship_surface_texture() -> NoiseTexture2D:
 	var noise := FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	noise.frequency = 0.095
-	noise.fractal_octaves = 4
-	noise.fractal_gain = 0.36
+	noise.fractal_octaves = 5
+	noise.fractal_gain = 0.34
 	var texture := NoiseTexture2D.new()
 	texture.noise = noise
-	texture.width = 256
-	texture.height = 256
+	texture.width = 512
+	texture.height = 512
 	texture.seamless = true
 	var gradient := Gradient.new()
 	gradient.set_color(0, Color(0.72, 0.74, 0.71))
