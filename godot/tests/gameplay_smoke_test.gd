@@ -26,6 +26,19 @@ func _run_test() -> void:
 	current_scene = game
 	await process_frame
 	await process_frame
+	var first_launch_ui := root.get_tree().get_first_node_in_group("game_ui_manager")
+	if first_launch_ui == null or is_instance_valid(game.get("player")):
+		push_error("SMOKE TEST: first launch must show the menu before spawning a battle")
+		quit(1)
+		return
+	var first_overlay := first_launch_ui.get("overlay") as Control
+	if first_overlay == null or not first_overlay.visible or not get_tree().paused:
+		push_error("SMOKE TEST: first launch menu must be visible and gameplay paused")
+		quit(1)
+		return
+	game.call("start_match")
+	await process_frame
+	await process_frame
 	await create_timer(1.0).timeout
 
 	var player := game.get("player") as Node3D
