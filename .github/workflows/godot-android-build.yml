@@ -37,6 +37,20 @@ jobs:
           cp -a /tmp/wbm-env-kit/environment godot/assets/world_environment/
           cp -a /tmp/wbm-env-kit/props godot/assets/world_environment/
           cp /tmp/wbm-env-kit/README.md godot/assets/world_environment/SOURCE_README.md
+
+          # Keep the Godot-ready GLB models and their GLB texture atlases,
+          # plus PBR ground maps and HDR skies. Drop duplicate FBX/OBJ/BLEND
+          # exports, source audio, and documentation that needlessly multiply
+          # editor-import work without adding runtime value.
+          find godot/assets/world_environment -type f \\
+            ! -iname '*.glb' \\
+            ! -path '*/Models/GLB format/Textures/*.png' \\
+            ! -path '*/environment/ground-textures/*.jpg' \\
+            ! -path '*/environment/skyboxes/*.hdr' \\
+            ! -name 'License.txt' \\
+            ! -name 'SOURCE_README.md' \\
+            -delete
+
           du -sh godot/assets/world_environment
           find godot/assets/world_environment -type f | wc -l
 
@@ -105,8 +119,8 @@ jobs:
           ASSET_FILES=$(find godot/assets/world_environment -type f | wc -l)
           echo "Imported environment asset bytes: $ASSET_BYTES"
           echo "Imported environment asset files: $ASSET_FILES"
-          # Fail instead of silently shipping a tiny APK without the downloaded pack.
-          test "$ASSET_BYTES" -ge 500000000
+          # Fail instead of silently shipping without the curated, real environment assets.
+          test "$ASSET_BYTES" -ge 100000000
           test "$ASSET_FILES" -ge 100
 
       - name: Validate every GDScript file
