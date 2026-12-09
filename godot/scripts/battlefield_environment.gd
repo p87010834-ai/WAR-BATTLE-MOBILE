@@ -20,6 +20,7 @@ func _ready() -> void:
 	_add_ground_scars()
 	_add_scrub_and_grass()
 	_add_outpost()
+	_add_imported_environment_assets()
 
 func _make_materials() -> void:
 	_materials["road"] = _mat(Color(0.16, 0.17, 0.15), 1.0)
@@ -388,3 +389,42 @@ func _add_scrub_and_grass() -> void:
 	var gravel_instance := MultiMeshInstance3D.new()
 	gravel_instance.multimesh = gravel
 	add_child(gravel_instance)
+
+
+func _add_imported_environment_assets() -> void:
+	# Imported, licensed GLB props are placed around the outer combat perimeter.
+	# They remain visual-only in this pass; collision/navigation is handled separately.
+	var building_path := "res://assets/world_environment/buildings/kenney-city-kit-suburban/Models/GLB format/building-type-a.glb"
+	var building_scene := load(building_path) as PackedScene if ResourceLoader.exists(building_path) else null
+	if building_scene != null:
+		var building_spots := [
+			Vector3(-72.0, 0.0, -48.0),
+			Vector3(72.0, 0.0, -48.0),
+			Vector3(-74.0, 0.0, 52.0),
+			Vector3(74.0, 0.0, 52.0)
+		]
+		for i in range(building_spots.size()):
+			var building := building_scene.instantiate() as Node3D
+			if building == null:
+				continue
+			building.position = building_spots[i]
+			building.rotation.y = float(i) * 1.17
+			building.scale = Vector3.ONE * 1.8
+			add_child(building)
+
+	var tree_path := "res://assets/world_environment/buildings/kenney-city-kit-suburban/Models/GLB format/tree-large.glb"
+	var tree_scene := load(tree_path) as PackedScene if ResourceLoader.exists(tree_path) else null
+	if tree_scene != null:
+		var tree_spots := [
+			Vector3(-66.0, 0.0, -28.0), Vector3(-78.0, 0.0, -12.0),
+			Vector3(66.0, 0.0, -28.0), Vector3(78.0, 0.0, -12.0),
+			Vector3(-68.0, 0.0, 35.0), Vector3(68.0, 0.0, 35.0)
+		]
+		for i in range(tree_spots.size()):
+			var tree := tree_scene.instantiate() as Node3D
+			if tree == null:
+				continue
+			tree.position = tree_spots[i]
+			tree.rotation.y = float(i) * 0.83
+			tree.scale = Vector3.ONE * randf_range(0.85, 1.2)
+			add_child(tree)
