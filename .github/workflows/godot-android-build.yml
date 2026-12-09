@@ -78,8 +78,21 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/.android"
           keytool -genkeypair -v -keystore "$GITHUB_WORKSPACE/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Restore Godot import cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            godot/.godot/imported
+            godot/.godot/editor
+          key: godot-import-${{ runner.os }}-${{ hashFiles('godot/project.godot', 'godot/assets/world_environment/**', 'godot/**/*.import') }}
+          restore-keys: |
+            godot-import-${{ runner.os }}-
+
       - name: Import and parse Godot project
-        run: godot --headless --editor --path godot --quit
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 25m godot --headless --editor --path godot --quit
 
       - name: Verify real graphics asset payload
         shell: bash
