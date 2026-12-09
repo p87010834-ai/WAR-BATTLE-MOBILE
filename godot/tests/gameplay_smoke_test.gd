@@ -48,6 +48,18 @@ func _run_test() -> void:
 	await process_frame
 	await create_timer(1.0).timeout
 
+	# The Android build must import the pinned environment GLBs used by the battlefield.
+	var building_asset_path := "res://assets/world_environment/buildings/kenney-city-kit-suburban/Models/GLB format/building-type-a.glb"
+	var tree_asset_path := "res://assets/world_environment/buildings/kenney-city-kit-suburban/Models/GLB format/tree-large.glb"
+	if not ResourceLoader.exists(building_asset_path) or not ResourceLoader.exists(tree_asset_path):
+		push_error("SMOKE TEST: imported battlefield building/tree GLB assets are missing")
+		quit(1)
+		return
+	if load(building_asset_path) as PackedScene == null or load(tree_asset_path) as PackedScene == null:
+		push_error("SMOKE TEST: battlefield GLB assets did not import as PackedScenes")
+		quit(1)
+		return
+
 	var player := game.get("player") as Node3D
 	var points: Array = game.get("capture_points")
 	var enemies: Array = game.get("enemies")
