@@ -36,6 +36,13 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: first launch menu must be visible and gameplay paused")
 		quit(1)
 		return
+	# Closing the initial menu must not spawn a bot match.
+	first_launch_ui.call("_hide_menu")
+	await process_frame
+	if is_instance_valid(game.get("player")) or not first_overlay.visible or not get_tree().paused:
+		push_error("SMOKE TEST: closing the first-launch menu must not start a battle")
+		quit(1)
+		return
 	game.call("start_match")
 	await process_frame
 	await process_frame
