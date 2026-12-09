@@ -406,9 +406,9 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: right joystick input did not reach aircraft roll controls")
 		quit(1)
 		return
-	var initial_plane_yaw := player_plane.rotation.y
+	var initial_plane_forward := -player_plane.global_transform.basis.z
 	player_plane.call("_player_flight", 0.25)
-	if is_equal_approx(player_plane.rotation.y, initial_plane_yaw):
+	if initial_plane_forward.is_equal_approx(-player_plane.global_transform.basis.z):
 		push_error("SMOKE TEST: aircraft bank input did not produce a coordinated turn")
 		quit(1)
 		return
