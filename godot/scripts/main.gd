@@ -132,6 +132,8 @@ func _process(delta: float) -> void:
 		health_label.text = "БРОНЯ  %d%%   |   %s" % [roundi(player.health), player.module_status]
 	else:
 		health_label.text = "МАШИНА УНИЧТОЖЕНА — ВОЗРОЖДЕНИЕ"
+	if not is_instance_valid(active_vehicle) and match_started and locked_vehicle_mode != "tank":
+		health_label.text = ("САМОЛЁТ" if locked_vehicle_mode == "aircraft" else "КОРАБЛЬ") + " УНИЧТОЖЕН — ВОЗРОЖДЕНИЕ"
 	status_label.text = "ВРАГИ: %d   УНИЧТОЖЕНО: %d   ВРЕМЯ: %02d:%02d" % [enemies.size(), score, minutes, seconds]
 	capture_label.text = ("ТОЧКИ: %d/3   " % owned if game_mode == 0 else "СХВАТКА   ") + "СИНИЕ %d  :  %d КРАСНЫЕ" % [team_score[0], team_score[1]]
 	if is_instance_valid(active_vehicle):
