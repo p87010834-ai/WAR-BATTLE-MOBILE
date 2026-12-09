@@ -32,11 +32,36 @@ func _make_materials() -> void:
 	_materials["crater"] = _mat(Color(0.075, 0.078, 0.068), 1.0)
 	_materials["grass"] = _mat(Color(0.18, 0.22, 0.13), 1.0)
 
+	# Real 2K PBR surfaces from the pinned CC0 environment pack.
+	_apply_pbr_maps(_materials["road"], "Asphalt021_2K-JPG", "Asphalt021")
+	_apply_pbr_maps(_materials["concrete"], "Concrete012_2K-JPG", "Concrete012")
+	_apply_pbr_maps(_materials["sand"], "Ground037_2K-JPG", "Ground037")
+	_apply_pbr_maps(_materials["grass"], "Grass004_2K-JPG", "Grass004")
+
 func _mat(color: Color, roughness: float) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = roughness
 	return material
+
+
+func _apply_pbr_maps(material: StandardMaterial3D, folder: String, prefix: String) -> void:
+	# The Android CI pipeline fetches this CC0 environment pack before import.
+	# Keep a safe procedural fallback for editor sessions without the pack.
+	var root := "res://assets/world_environment/environment/ground-textures/ambientcg/%s/" % folder
+	var color_path := root + prefix + "_2K-JPG_Color.jpg"
+	var normal_path := root + prefix + "_2K-JPG_NormalGL.jpg"
+	var roughness_path := root + prefix + "_2K-JPG_Roughness.jpg"
+	if ResourceLoader.exists(color_path):
+		material.albedo_texture = load(color_path) as Texture2D
+		material.albedo_color = Color.WHITE
+		material.uv1_scale = Vector3(8.0, 8.0, 1.0)
+	if ResourceLoader.exists(normal_path):
+		material.normal_enabled = true
+		material.normal_texture = load(normal_path) as Texture2D
+	if ResourceLoader.exists(roughness_path):
+		material.roughness_texture = load(roughness_path) as Texture2D
+		material.roughness = 1.0
 
 func _box(parent: Node3D, size: Vector3, at: Vector3, material: Material, yaw: float = 0.0) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
