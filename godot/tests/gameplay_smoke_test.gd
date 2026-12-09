@@ -55,7 +55,9 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: imported battlefield building/tree GLB assets are missing")
 		quit(1)
 		return
-	if load(building_asset_path) as PackedScene == null or load(tree_asset_path) as PackedScene == null:
+	var imported_building := load(building_asset_path) as PackedScene
+	var imported_tree := load(tree_asset_path) as PackedScene
+	if imported_building == null or imported_tree == null:
 		push_error("SMOKE TEST: battlefield GLB assets did not import as PackedScenes")
 		quit(1)
 		return
