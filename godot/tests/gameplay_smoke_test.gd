@@ -95,6 +95,12 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: initial vehicle mode is not tank")
 		quit(1)
 		return
+	# Vehicle class cannot be changed after deployment.
+	game.call("switch_player_vehicle")
+	if game.get("active_vehicle") != player or bool(game.call("select_vehicle_from_hangar", "aircraft")):
+		push_error("SMOKE TEST: player vehicle class changed during the match")
+		quit(1)
+		return
 
 	# Verify the hangar paint selection is saved per vehicle class and can be reloaded.
 	var ui_data := ui.get("local_data") as ConfigFile
@@ -361,6 +367,66 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: hangar viewport must stop rendering while hidden")
 		quit(1)
 		return
+
+	# Run a second match with the air preset to validate its spawn and mobile steering.
+	var saved_match_config := ConfigFile.new()
+	saved_match_config.load("user://match_config.cfg")
+	var old_battle_type := int(saved_match_config.get_value("match", "battle_type", 0))
+	var old_game_mode := int(saved_match_config.get_value("match", "game_mode", 0))
+	var old_team_size := int(saved_match_config.get_value("match", "team_size", 3))
+	saved_match_config.set_value("match", "battle_type", 2)
+	saved_match_config.save("user://match_config.cfg")
+	game.queue_free()
+	await process_frame
+	var air_game := MAIN_SCENE.instantiate() as Node3D
+	root.add_child(air_game)
+	current_scene = air_game
+	await process_frame
+	await process_frame
+	air_game.call("start_match")
+	await process_frame
+	await process_frame
+	var player_plane := air_game.get("active_vehicle") as WbmAircraft
+	if player_plane == null or not player_plane.is_player:
+		push_error("SMOKE TEST: air preset did not deploy the player in an aircraft")
+		quit(1)
+		return
+	if player_plane.global_position.y < 8.0 or player_plane.global_position.y > 150.0 or absf(player_plane.global_position.x) > 90.0 or absf(player_plane.global_position.z) > 90.0:
+		push_error("SMOKE TEST: player aircraft spawned outside the playable battlefield")
+		quit(1)
+		return
+	var air_controls := root.get_tree().get_first_node_in_group("game_touch_controls")
+	if air_controls == null:
+		push_error("SMOKE TEST: aircraft touch controls are missing")
+		quit(1)
+		return
+	air_controls.set("current_mode", "aircraft")
+	air_controls.call("_on_joystick_changed", Vector2(1.0, 0.0))
+	if not Input.is_action_pressed("air_roll_right"):
+		push_error("SMOKE TEST: right joystick input did not reach aircraft roll controls")
+		quit(1)
+		return
+	var initial_plane_yaw := player_plane.rotation.y
+	player_plane.call("_player_flight", 0.25)
+	if is_equal_approx(player_plane.rotation.y, initial_plane_yaw):
+		push_error("SMOKE TEST: aircraft bank input did not produce a coordinated turn")
+		quit(1)
+		return
+	air_controls.call("_on_joystick_changed", Vector2.ZERO)
+	air_game.call("switch_player_vehicle")
+	if air_game.get("active_vehicle") != player_plane or air_game.get("current_vehicle_mode") != "aircraft":
+		push_error("SMOKE TEST: air preset allowed switching away from the selected aircraft")
+		quit(1)
+		return
+	if air_controls.find_child("VehicleSwitchButton", true, false) != null:
+		push_error("SMOKE TEST: in-match vehicle switch button is still visible")
+		quit(1)
+		return
+	var restore_match_config := ConfigFile.new()
+	restore_match_config.set_value("match", "battle_type", old_battle_type)
+	restore_match_config.set_value("match", "game_mode", old_game_mode)
+	restore_match_config.set_value("match", "team_size", old_team_size)
+	restore_match_config.save("user://match_config.cfg")
 
 	print("SMOKE TEST PASSED: scene, player tank, textured armor and aircraft and ship finishes, wheel assembly, AI teams, 3 capture points, HUD and touch controls initialized")
 	quit(0)
