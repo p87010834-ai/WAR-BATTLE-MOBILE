@@ -42,13 +42,13 @@ jobs:
           # plus PBR ground maps and HDR skies. Drop duplicate FBX/OBJ/BLEND
           # exports, source audio, and documentation that needlessly multiply
           # editor-import work without adding runtime value.
-          find godot/assets/world_environment -type f \\
-            ! -iname '*.glb' \\
-            ! -path '*/Models/GLB format/Textures/*.png' \\
-            ! -path 'environment/ground-textures/*.jpg' \\
-            ! -path 'environment/skyboxes/*.hdr' \\
-            ! -name 'License.txt' \\
-            ! -name 'SOURCE_README.md' \\
+          find godot/assets/world_environment -type f \
+            ! -iname '*.glb' \
+            ! -path '*/Models/GLB format/Textures/*.png' \
+            ! -path 'environment/ground-textures/*.jpg' \
+            ! -path 'environment/skyboxes/*.hdr' \
+            ! -name 'License.txt' \
+            ! -name 'SOURCE_README.md' \
             -delete
 
           du -sh godot/assets/world_environment
