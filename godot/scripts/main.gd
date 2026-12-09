@@ -3,6 +3,8 @@ extends Node3D
 var player: WbmTank
 var active_vehicle: Node3D
 var current_vehicle_mode := "tank"
+var locked_vehicle_mode := "tank"
+var match_started := false
 var profile := WbmPlayerProfile.new()
 var weather_manager: WbmWeatherManager
 var audio_manager: WbmAudioManager
@@ -71,8 +73,10 @@ func _ready() -> void:
 	get_tree().paused = true
 
 func start_match() -> void:
-	if is_instance_valid(player):
+	if match_started or is_instance_valid(active_vehicle):
 		return
+	locked_vehicle_mode = "aircraft" if battle_type == 2 else "ship" if battle_type == 3 else "tank"
+	match_started = true
 	get_tree().paused = false
 	_build_hud()
 	if game_mode == 0:
@@ -554,8 +558,9 @@ func _spawn_match() -> void:
 func _spawn_air_support() -> void:
 	var friendly_air := WbmAircraft.new()
 	friendly_air.team = 0
-	friendly_air.position = Vector3(-18, 30, 18)
-	friendly_air.speed = 62.0
+	friendly_air.position = Vector3(0.0, 40.0, 42.0)
+	friendly_air.rotation = Vector3.ZERO
+	friendly_air.speed = 54.0
 	friendly_air.target = enemies[0] if not enemies.is_empty() else null
 	friendly_air.destroyed.connect(_on_aircraft_destroyed)
 	add_child(friendly_air)
@@ -573,7 +578,8 @@ func _spawn_air_support() -> void:
 
 func _on_aircraft_destroyed(vehicle: WbmAircraft) -> void:
 	if vehicle.is_player:
-		_switch_to_tank()
+		vehicle.is_player = false
+		active_vehicle = null
 	if vehicle.team == 1:
 		enemy_aircraft.erase(vehicle)
 		score += 1
@@ -602,6 +608,8 @@ func _respawn_aircraft(faction: int) -> void:
 		enemy_aircraft.append(aircraft)
 	else:
 		allied_aircraft.append(aircraft)
+		if locked_vehicle_mode == "aircraft" and not is_instance_valid(active_vehicle):
+			_set_player_vehicle(aircraft, "aircraft")
 
 func _spawn_naval_battle() -> void:
 	var friendly_ship := WbmShip.new()
@@ -622,7 +630,8 @@ func _spawn_naval_battle() -> void:
 
 func _on_ship_destroyed(vessel: WbmShip) -> void:
 	if vessel.is_player:
-		_switch_to_tank()
+		vessel.is_player = false
+		active_vehicle = null
 	if vessel.team == 1:
 		enemy_ships.erase(vessel)
 		score += 1
@@ -643,6 +652,8 @@ func _respawn_ship(faction: int) -> void:
 	add_child(vessel)
 	if faction == 0:
 		allied_ships.append(vessel)
+		if locked_vehicle_mode == "ship" and not is_instance_valid(active_vehicle):
+			_set_player_vehicle(vessel, "ship")
 	else:
 		enemy_ships.append(vessel)
 
@@ -699,12 +710,18 @@ func _on_tank_destroyed(tank: WbmTank) -> void:
 
 func _respawn_player() -> void:
 	await get_tree().create_timer(5.0).timeout
-	if not match_over:
+	if match_over:
+		return
+	if locked_vehicle_mode == "tank":
 		player = _create_tank(player_spawn, 0, true)
 		active_vehicle = player
 		current_vehicle_mode = "tank"
 		camera_pivot.global_position = player.global_position
 		_update_vehicle_hud()
+	else:
+		# In air/naval presets the tank is support AI, never a fallback player vehicle.
+		player = _create_tank(player_spawn, 0, false)
+		player.target = enemies[0] if not enemies.is_empty() else null
 
 func _respawn_bot(faction: int) -> void:
 	await get_tree().create_timer(7.0).timeout
@@ -722,56 +739,19 @@ func _respawn_bot(faction: int) -> void:
 
 
 func select_vehicle_from_hangar(vehicle_class: String) -> bool:
-	if match_over:
+	# Vehicle class is fixed when the battle starts; hangar selection cannot
+	# replace the controlled unit mid-match.
+	if match_started or match_over:
 		return false
-	match vehicle_class:
-		"tank":
-			if is_instance_valid(player) and player.health > 0.0:
-				_set_player_vehicle(player, "tank")
-				return true
-		"aircraft":
-			for aircraft in allied_aircraft:
-				if is_instance_valid(aircraft) and aircraft.health > 0.0:
-					_set_player_vehicle(aircraft, "aircraft")
-					return true
-		"ship":
-			for vessel in allied_ships:
-				if is_instance_valid(vessel) and vessel.health > 0.0:
-					_set_player_vehicle(vessel, "ship")
-					return true
-	return false
+	return vehicle_class == locked_vehicle_mode
 
 func switch_player_vehicle() -> void:
-	if match_over:
-		return
-	if current_vehicle_mode == "tank":
-		if not allied_aircraft.is_empty() and is_instance_valid(allied_aircraft[0]):
-			_set_player_vehicle(allied_aircraft[0], "aircraft")
-		elif not allied_ships.is_empty() and is_instance_valid(allied_ships[0]):
-			_set_player_vehicle(allied_ships[0], "ship")
-	elif current_vehicle_mode == "aircraft":
-		if not allied_ships.is_empty() and is_instance_valid(allied_ships[0]):
-			_set_player_vehicle(allied_ships[0], "ship")
-		else:
-			_switch_to_tank()
-	else:
-		_switch_to_tank()
-
-func _set_player_vehicle(vehicle: Node3D, mode: String) -> void:
-	if is_instance_valid(active_vehicle):
-		active_vehicle.set("is_player", false)
-		if active_vehicle is WbmTank:
-			(active_vehicle as WbmTank).target = enemies[0] if not enemies.is_empty() else null
-		elif active_vehicle is WbmAircraft:
-			(active_vehicle as WbmAircraft).target = enemies[0] if not enemies.is_empty() else null
-	vehicle.set("is_player", true)
-	active_vehicle = vehicle
-	current_vehicle_mode = mode
-	camera_pivot.global_position = vehicle.global_position
-	_update_vehicle_hud()
+	# Deliberately disabled: the class selected before deployment is locked
+	# until the match ends.
+	return
 
 func _switch_to_tank() -> void:
-	if not is_instance_valid(player):
+	if locked_vehicle_mode != "tank" or not is_instance_valid(player):
 		return
 	if is_instance_valid(active_vehicle) and active_vehicle != player:
 		active_vehicle.set("is_player", false)
@@ -811,4 +791,4 @@ func _vehicle_mode_label() -> String:
 
 func _update_vehicle_hud() -> void:
 	if is_instance_valid(status_label):
-		status_label.text = "УПРАВЛЕНИЕ: %s  |  КНОПКА «ТЕХНИКА» — СМЕНА" % _vehicle_mode_label()
+		status_label.text = "УПРАВЛЕНИЕ: %s  |  КЛАСС ЗАКРЕПЛЁН ДО КОНЦА БОЯ" % _vehicle_mode_label()
