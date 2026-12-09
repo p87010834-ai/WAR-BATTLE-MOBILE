@@ -251,6 +251,8 @@ func _build_world() -> void:
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 varying vec3 world_pos;
+uniform sampler2D ground_texture : source_color, repeat_enable;
+uniform bool use_ground_texture = false;
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -288,12 +290,20 @@ void fragment() {
 	col = mix(col, vec3(0.075, 0.068, 0.052), track_wear);
 	float damp = smoothstep(0.35, 0.7, broad) * (1.0 - smoothstep(0.68, 0.9, medium));
 	col *= 1.0 - damp * 0.18;
+	if (use_ground_texture) {
+		vec3 pbr_ground = texture(ground_texture, world_pos.xz * 0.075).rgb;
+		col = mix(col, pbr_ground * vec3(0.62, 0.64, 0.55), 0.42);
+	}
 	ALBEDO = col;
 	ROUGHNESS = mix(0.94, 1.0, damp);
 }
 """
 	var ground_mat := ShaderMaterial.new()
 	ground_mat.shader = ground_shader
+	var ground_texture_path := "res://assets/world_environment/environment/ground-textures/ambientcg/Ground037_2K-JPG/Ground037_2K-JPG_Color.jpg"
+	if ResourceLoader.exists(ground_texture_path):
+		ground_mat.set_shader_parameter("ground_texture", load(ground_texture_path))
+		ground_mat.set_shader_parameter("use_ground_texture", true)
 	ground_mesh.material_override = ground_mat
 	ground.add_child(ground_mesh)
 	var ground_collision := CollisionShape3D.new()
