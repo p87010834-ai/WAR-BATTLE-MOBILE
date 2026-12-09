@@ -175,13 +175,15 @@ func _player_flight(delta: float) -> void:
 	var pitch := Input.get_action_strength("air_pitch_down") - Input.get_action_strength("air_pitch_up")
 	var roll := Input.get_action_strength("air_roll_right") - Input.get_action_strength("air_roll_left")
 	var yaw := Input.get_action_strength("air_yaw_right") - Input.get_action_strength("air_yaw_left")
+	# Banking the aircraft also produces a coordinated turn from the mobile joystick.
+	yaw += roll * 0.82
 	throttle = clampf(throttle + Input.get_axis("air_throttle_down", "air_throttle_up") * delta * 0.35, 0.12, 1.0)
 	speed = move_toward(speed, max_speed * throttle, throttle_acceleration * delta)
 	stall_warning = speed < 22.0
 	var control_authority := clampf(speed / 45.0, 0.2, 1.0) * clampf(control_health / 100.0, 0.25, 1.0)
 	rotate_object_local(Vector3.FORWARD, roll * turn_rate * control_authority * delta)
 	rotate_object_local(Vector3.RIGHT, pitch * turn_rate * control_authority * delta)
-	rotate_y(yaw * turn_rate * 0.65 * control_authority * delta)
+	rotate_object_local(Vector3.UP, yaw * turn_rate * 0.72 * control_authority * delta)
 	velocity = -global_transform.basis.z * speed
 	if stall_warning:
 		velocity += Vector3.DOWN * (22.0 - speed) * 0.22
