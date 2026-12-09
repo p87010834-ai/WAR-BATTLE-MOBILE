@@ -740,6 +740,26 @@ func _respawn_bot(faction: int) -> void:
 		allies.append(ally)
 
 
+func _set_player_vehicle(vehicle: Node3D, mode: String) -> void:
+	if not is_instance_valid(vehicle):
+		return
+	if match_started and mode != locked_vehicle_mode:
+		return
+	if is_instance_valid(active_vehicle) and active_vehicle != vehicle:
+		active_vehicle.set("is_player", false)
+		if active_vehicle is WbmTank:
+			(active_vehicle as WbmTank).target = enemies[0] if not enemies.is_empty() else null
+		elif active_vehicle is WbmAircraft:
+			(active_vehicle as WbmAircraft).target = enemies[0] if not enemies.is_empty() else null
+	vehicle.set("is_player", true)
+	active_vehicle = vehicle
+	current_vehicle_mode = mode
+	camera_pivot.global_position = vehicle.global_position
+	if vehicle is WbmAircraft:
+		_update_aircraft_camera(vehicle as WbmAircraft, 1.0)
+	_update_vehicle_hud()
+
+
 func select_vehicle_from_hangar(vehicle_class: String) -> bool:
 	# Vehicle class is fixed when the battle starts; hangar selection cannot
 	# replace the controlled unit mid-match.
