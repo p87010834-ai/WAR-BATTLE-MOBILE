@@ -32,14 +32,14 @@ func _run_test() -> void:
 		quit(1)
 		return
 	var first_overlay := first_launch_ui.get("overlay") as Control
-	if first_overlay == null or not first_overlay.visible or not get_tree().paused:
+	if first_overlay == null or not first_overlay.visible or not paused:
 		push_error("SMOKE TEST: first launch menu must be visible and gameplay paused")
 		quit(1)
 		return
 	# Closing the initial menu must not spawn a bot match.
 	first_launch_ui.call("_hide_menu")
 	await process_frame
-	if is_instance_valid(game.get("player")) or not first_overlay.visible or not get_tree().paused:
+	if is_instance_valid(game.get("player")) or not first_overlay.visible or not paused:
 		push_error("SMOKE TEST: closing the first-launch menu must not start a battle")
 		quit(1)
 		return
