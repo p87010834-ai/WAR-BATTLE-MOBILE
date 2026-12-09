@@ -13,7 +13,6 @@ func _ready() -> void:
 	_build_joystick()
 	_build_fire_button()
 	_build_repair_button()
-	_build_vehicle_button()
 	_build_flight_buttons()
 
 func _process(_delta: float) -> void:
@@ -109,8 +108,8 @@ func _button_style(color: Color) -> StyleBoxFlat:
 
 func _on_joystick_changed(value: Vector2) -> void:
 	if current_mode == "aircraft":
-		_set_action("air_yaw_left", value.x < -0.18)
-		_set_action("air_yaw_right", value.x > 0.18)
+		_set_action("air_roll_left", value.x < -0.18)
+		_set_action("air_roll_right", value.x > 0.18)
 		_set_action("air_pitch_up", value.y < -0.18)
 		_set_action("air_pitch_down", value.y > 0.18)
 	elif current_mode == "ship":
