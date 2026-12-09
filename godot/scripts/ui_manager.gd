@@ -182,12 +182,14 @@ func _show_menu() -> void:
 	_open_page("Главное меню")
 
 func _hide_menu() -> void:
+	# Closing the lobby must never launch a battle implicitly. Before the
+	# first match, keep the operations menu open; only the explicit battle
+	# confirmation button is allowed to call start_match().
+	if not is_instance_valid(game_manager) or not is_instance_valid(game_manager.player):
+		_show_menu()
+		return
 	overlay.visible = false
-	if is_instance_valid(game_manager):
-		if not is_instance_valid(game_manager.player):
-			game_manager.start_match()
-		else:
-			get_tree().paused = false
+	get_tree().paused = false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
