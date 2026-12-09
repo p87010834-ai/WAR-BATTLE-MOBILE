@@ -45,8 +45,8 @@ jobs:
           find godot/assets/world_environment -type f \\
             ! -iname '*.glb' \\
             ! -path '*/Models/GLB format/Textures/*.png' \\
-            ! -path '*/environment/ground-textures/*.jpg' \\
-            ! -path '*/environment/skyboxes/*.hdr' \\
+            ! -path 'environment/ground-textures/*.jpg' \\
+            ! -path 'environment/skyboxes/*.hdr' \\
             ! -name 'License.txt' \\
             ! -name 'SOURCE_README.md' \\
             -delete
