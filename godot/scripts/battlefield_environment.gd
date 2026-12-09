@@ -395,7 +395,9 @@ func _add_imported_environment_assets() -> void:
 	# Imported, licensed GLB props are placed around the outer combat perimeter.
 	# They remain visual-only in this pass; collision/navigation is handled separately.
 	var building_path := "res://assets/world_environment/buildings/kenney-city-kit-suburban/Models/GLB format/building-type-a.glb"
-	var building_scene := load(building_path) as PackedScene if ResourceLoader.exists(building_path) else null
+	var building_scene: PackedScene = null
+	if ResourceLoader.exists(building_path):
+		building_scene = load(building_path) as PackedScene
 	if building_scene != null:
 		var building_spots := [
 			Vector3(-72.0, 0.0, -48.0),
@@ -413,7 +415,9 @@ func _add_imported_environment_assets() -> void:
 			add_child(building)
 
 	var tree_path := "res://assets/world_environment/buildings/kenney-city-kit-suburban/Models/GLB format/tree-large.glb"
-	var tree_scene := load(tree_path) as PackedScene if ResourceLoader.exists(tree_path) else null
+	var tree_scene: PackedScene = null
+	if ResourceLoader.exists(tree_path):
+		tree_scene = load(tree_path) as PackedScene
 	if tree_scene != null:
 		var tree_spots := [
 			Vector3(-66.0, 0.0, -28.0), Vector3(-78.0, 0.0, -12.0),
