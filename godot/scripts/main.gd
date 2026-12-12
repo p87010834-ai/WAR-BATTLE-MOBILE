@@ -25,6 +25,8 @@ var health_label: Label
 var status_label: Label
 var capture_label: Label
 var score_label: Label
+var telemetry_label: Label
+var telemetry_refresh := 0.0
 var score := 0
 var team_score := [0, 0]
 var score_remainder := [0.0, 0.0]
@@ -87,6 +89,10 @@ func start_match() -> void:
 func _process(delta: float) -> void:
 	if match_over:
 		return
+	telemetry_refresh -= delta
+	if telemetry_refresh <= 0.0 and is_instance_valid(telemetry_label):
+		telemetry_refresh = 0.5
+		_update_telemetry()
 	match_time = maxf(0.0, match_time - delta)
 	weather_cycle_timer -= delta
 	if weather_cycle_timer <= 0.0 and is_instance_valid(weather_manager):
@@ -497,6 +503,18 @@ func _build_hud() -> void:
 	health_label = _make_label(panel, "БРОНЯ", Vector2(16, 7), 24, Color(1.0, 0.58, 0.16))
 	status_label = _make_label(panel, "", Vector2(16, 43), 16, Color(0.9, 0.92, 0.9))
 	capture_label = _make_label(panel, "", Vector2(16, 76), 16, Color(0.95, 0.65, 0.25))
+	telemetry_label = Label.new()
+	telemetry_label.anchor_left = 1.0
+	telemetry_label.anchor_right = 1.0
+	telemetry_label.offset_left = -228.0
+	telemetry_label.offset_top = 8.0
+	telemetry_label.offset_right = -14.0
+	telemetry_label.offset_bottom = 34.0
+	telemetry_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	telemetry_label.add_theme_font_size_override("font_size", 15)
+	telemetry_label.add_theme_color_override("font_color", Color(0.52, 0.86, 0.62))
+	panel.add_child(telemetry_label)
+	_update_telemetry()
 	var help := Label.new()
 	help.text = "W/S — движение    A/D — поворот    ПРОБЕЛ — огонь    R — заново"
 	help.anchor_top = 1.0
@@ -512,6 +530,31 @@ func _build_hud() -> void:
 	var touch_controls := CanvasLayer.new()
 	touch_controls.set_script(load("res://scripts/mobile_controls.gd"))
 	add_child(touch_controls)
+
+func _update_telemetry() -> void:
+	if not is_instance_valid(telemetry_label):
+		return
+	var fps := Engine.get_frames_per_second()
+	var ping_ms := _get_network_ping_ms()
+	var ping_text := "PING —" if ping_ms < 0.0 else "PING %d ms" % roundi(ping_ms)
+	telemetry_label.text = "FPS %d   |   %s" % [fps, ping_text]
+	var status_color := Color(0.52, 0.86, 0.62)
+	if fps < 30 or ping_ms > 150.0:
+		status_color = Color(1.0, 0.32, 0.25)
+	elif fps < 55 or ping_ms > 80.0:
+		status_color = Color(1.0, 0.70, 0.25)
+	telemetry_label.add_theme_color_override("font_color", status_color)
+
+
+func _get_network_ping_ms() -> float:
+	var peer := multiplayer.multiplayer_peer
+	if peer is ENetMultiplayerPeer and not multiplayer.is_server():
+		var enet_peer := peer as ENetMultiplayerPeer
+		var server_peer := enet_peer.get_peer(1)
+		if server_peer != null:
+			return server_peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)
+	return -1.0
+
 
 func _make_label(parent: Control, value: String, at: Vector2, font_size: int, color: Color) -> Label:
 	var label := Label.new()
