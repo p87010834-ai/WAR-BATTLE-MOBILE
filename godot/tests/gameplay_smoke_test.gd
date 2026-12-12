@@ -71,6 +71,11 @@ func _run_test() -> void:
 	var manager := root.get_tree().get_first_node_in_group("game_manager")
 	var controls := root.get_tree().get_first_node_in_group("game_touch_controls")
 
+	var telemetry := game.get("telemetry_label") as Label
+	if telemetry == null or not telemetry.text.contains("FPS") or not telemetry.text.contains("PING"):
+		push_error("SMOKE TEST: FPS and ping telemetry must be visible in the battle HUD")
+		quit(1)
+		return
 	if not is_instance_valid(player):
 		push_error("SMOKE TEST: player tank was not spawned")
 		quit(1)
@@ -427,6 +432,41 @@ func _run_test() -> void:
 	restore_match_config.set_value("match", "game_mode", old_game_mode)
 	restore_match_config.set_value("match", "team_size", old_team_size)
 	restore_match_config.save("user://match_config.cfg")
+
+	# Run a third match with the naval preset: ship must spawn on-map and remain locked.
+	var naval_config := ConfigFile.new()
+	naval_config.load("user://match_config.cfg")
+	naval_config.set_value("match", "battle_type", 3)
+	naval_config.save("user://match_config.cfg")
+	air_game.queue_free()
+	await process_frame
+	var naval_game := MAIN_SCENE.instantiate() as Node3D
+	root.add_child(naval_game)
+	current_scene = naval_game
+	await process_frame
+	await process_frame
+	naval_game.call("start_match")
+	await process_frame
+	await process_frame
+	var player_ship := naval_game.get("active_vehicle") as WbmShip
+	if player_ship == null or not player_ship.is_player:
+		push_error("SMOKE TEST: naval preset did not deploy the player in a ship")
+		quit(1)
+		return
+	if absf(player_ship.global_position.x) > 90.0 or absf(player_ship.global_position.z) > 90.0:
+		push_error("SMOKE TEST: player ship spawned outside the playable battlefield")
+		quit(1)
+		return
+	naval_game.call("switch_player_vehicle")
+	if naval_game.get("active_vehicle") != player_ship or naval_game.get("current_vehicle_mode") != "ship":
+		push_error("SMOKE TEST: naval preset allowed switching away from the selected ship")
+		quit(1)
+		return
+	var final_restore := ConfigFile.new()
+	final_restore.set_value("match", "battle_type", old_battle_type)
+	final_restore.set_value("match", "game_mode", old_game_mode)
+	final_restore.set_value("match", "team_size", old_team_size)
+	final_restore.save("user://match_config.cfg")
 
 	print("SMOKE TEST PASSED: scene, player tank, textured armor and aircraft and ship finishes, wheel assembly, AI teams, 3 capture points, HUD and touch controls initialized")
 	quit(0)
