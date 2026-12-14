@@ -40,6 +40,35 @@ func _process(delta: float) -> void:
 	if is_instance_valid(hangar_preview_model) and overlay.visible and current_page == "Ангар" and not hangar_manual_rotate:
 		hangar_preview_model.rotate_y(delta * 0.18)
 
+func _compact_page_label(page: String) -> String:
+	match page:
+		"Главное меню": return "Главная"
+		"Выбор боя": return "Бой"
+		"Ангар": return "Ангар"
+		"Профиль": return "Профиль"
+		"Миссии": return "Миссии"
+		"Достижения": return "Награды"
+		"Друзья": return "Друзья"
+		"Отряды": return "Отряд"
+		"Кланы": return "Клан"
+		"Магазин": return "Магазин"
+		"Боевой пропуск": return "Пропуск"
+		"Рейтинг": return "Рейтинг"
+		"События": return "События"
+		"Обучение": return "Учеба"
+		"Повторы": return "Повторы"
+		"Настройки": return "Настройки"
+		"Управление": return "Управл."
+		"Графика": return "Графика"
+		"Звук": return "Звук"
+		"Интерфейс": return "Экран"
+		"Аккаунт": return "Аккаунт"
+		"Безопасность": return "Защита"
+		"Жалобы": return "Жалобы"
+		"Уведомления": return "Почта"
+	return page
+
+
 func _build_interface() -> void:
 	var open_button := Button.new()
 	open_button.text = "МЕНЮ"
@@ -119,7 +148,8 @@ func _build_interface() -> void:
 		nav_scroll.add_child(nav_row)
 		for page in PAGES:
 			var nav_button := Button.new()
-			nav_button.text = page
+			nav_button.text = _compact_page_label(page) if compact_layout else page
+			nav_button.tooltip_text = page
 			nav_button.add_to_group("wbm_navigation_buttons")
 			nav_button.set_meta("wbm_page", page)
 			nav_button.custom_minimum_size = Vector2(82, 40)
@@ -142,7 +172,8 @@ func _build_interface() -> void:
 		nav_scroll.add_child(nav)
 		for page in PAGES:
 			var nav_button := Button.new()
-			nav_button.text = page
+			nav_button.text = _compact_page_label(page) if compact_layout else page
+			nav_button.tooltip_text = page
 			nav_button.add_to_group("wbm_navigation_buttons")
 			nav_button.set_meta("wbm_page", page)
 			nav_button.custom_minimum_size.y = 40
