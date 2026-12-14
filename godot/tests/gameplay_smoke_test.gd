@@ -96,6 +96,62 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: gameplay UI or game manager is missing")
 		quit(1)
 		return
+
+	# Validate every screen on the compact/mobile layout, not only the main menu.
+	var expected_pages := [
+		"Главное меню", "Выбор боя", "Ангар", "Профиль", "Миссии", "Достижения",
+		"Друзья", "Отряды", "Кланы", "Магазин", "Боевой пропуск", "Рейтинг",
+		"События", "Обучение", "Повторы", "Настройки", "Управление", "Графика",
+		"Звук", "Интерфейс", "Аккаунт", "Безопасность", "Жалобы", "Уведомления"
+	]
+	var navigation_buttons := ui.get_tree().get_nodes_in_group("wbm_navigation_buttons")
+	if navigation_buttons.size() != expected_pages.size():
+		push_error("SMOKE TEST: expected 24 navigation buttons, got %d" % navigation_buttons.size())
+		quit(1)
+		return
+	for page_name in expected_pages:
+		ui.call("_open_page", page_name)
+		await process_frame
+		var page_content := ui.get("content_box") as VBoxContainer
+		var title_label := ui.get("page_title") as Label
+		if str(ui.get("current_page")) != page_name or title_label == null or not title_label.text.contains(page_name.to_upper()):
+			push_error("SMOKE TEST: navigation failed for screen " + page_name)
+			quit(1)
+			return
+		if page_content == null or page_content.get_child_count() == 0:
+			push_error("SMOKE TEST: screen has no content: " + page_name)
+			quit(1)
+			return
+	ui.call("_open_page", "Главное меню")
+	await process_frame
+
+	# Verify tank and ship touch controls map to their own actions and repair labels.
+	controls.set("current_mode", "tank")
+	controls.call("_on_joystick_changed", Vector2(-1.0, 0.0))
+	if not Input.is_action_pressed("turn_left"):
+		push_error("SMOKE TEST: tank joystick did not trigger tank steering")
+		quit(1)
+		return
+	controls.call("_on_joystick_changed", Vector2.ZERO)
+	controls.set("current_mode", "ship")
+	controls.call("_process", 0.016)
+	controls.call("_on_joystick_changed", Vector2(1.0, -1.0))
+	if not Input.is_action_pressed("ship_turn_right") or not Input.is_action_pressed("ship_forward"):
+		push_error("SMOKE TEST: ship joystick did not trigger naval steering/throttle")
+		quit(1)
+		return
+	if controls.get("repair_button") == null or not (controls.get("repair_button") as Button).visible:
+		push_error("SMOKE TEST: naval emergency repair control is not visible")
+		quit(1)
+		return
+	if controls.get("fire_button") == null:
+		push_error("SMOKE TEST: mobile fire control is missing")
+		quit(1)
+		return
+	controls.call("_on_joystick_changed", Vector2.ZERO)
+	controls.set("current_mode", "tank")
+	controls.call("_process", 0.016)
+
 	if game.get("current_vehicle_mode") != "tank":
 		push_error("SMOKE TEST: initial vehicle mode is not tank")
 		quit(1)
