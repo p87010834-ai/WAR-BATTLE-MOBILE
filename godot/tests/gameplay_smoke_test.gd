@@ -110,6 +110,15 @@ func _run_test() -> void:
 		quit(1)
 		return
 	for page_name in expected_pages:
+		var matching_nav_button: Button = null
+		for candidate in navigation_buttons:
+			if str((candidate as Button).get_meta("wbm_page", "")) == page_name:
+				matching_nav_button = candidate as Button
+				break
+		if matching_nav_button == null or matching_nav_button.tooltip_text != page_name or matching_nav_button.text.is_empty():
+			push_error("SMOKE TEST: navigation label/tooltip is missing for " + page_name)
+			quit(1)
+			return
 		ui.call("_open_page", page_name)
 		await process_frame
 		var page_content := ui.get("content_box") as VBoxContainer
