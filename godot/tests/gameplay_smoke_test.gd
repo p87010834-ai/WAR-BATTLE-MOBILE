@@ -133,7 +133,7 @@ func _run_test() -> void:
 		quit(1)
 		return
 	controls.call("_on_joystick_changed", Vector2.ZERO)
-	controls.set("current_mode", "ship")
+	manager.set("current_vehicle_mode", "ship")
 	controls.call("_process", 0.016)
 	controls.call("_on_joystick_changed", Vector2(1.0, -1.0))
 	if not Input.is_action_pressed("ship_turn_right") or not Input.is_action_pressed("ship_forward"):
@@ -149,7 +149,7 @@ func _run_test() -> void:
 		quit(1)
 		return
 	controls.call("_on_joystick_changed", Vector2.ZERO)
-	controls.set("current_mode", "tank")
+	manager.set("current_vehicle_mode", "tank")
 	controls.call("_process", 0.016)
 
 	if game.get("current_vehicle_mode") != "tank":
