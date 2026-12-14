@@ -412,7 +412,7 @@ func _add_imported_environment_assets() -> void:
 			building.position = building_spots[i]
 			building.rotation.y = float(i) * 1.17
 			building.scale = Vector3.ONE * 1.8
-			_configure_imported_visuals(building, 190.0, true)
+			_configure_imported_visuals(building, 135.0, false)
 			add_child(building)
 
 	var tree_path := "res://assets/world_environment/buildings/kenney-city-kit-suburban/Models/GLB format/tree-large.glb"
@@ -432,7 +432,7 @@ func _add_imported_environment_assets() -> void:
 			tree.position = tree_spots[i]
 			tree.rotation.y = float(i) * 0.83
 			tree.scale = Vector3.ONE * randf_range(0.85, 1.2)
-			_configure_imported_visuals(tree, 145.0, false)
+			_configure_imported_visuals(tree, 105.0, false)
 			add_child(tree)
 
 func _configure_imported_visuals(root: Node3D, visibility_end: float, cast_shadows: bool) -> void:
