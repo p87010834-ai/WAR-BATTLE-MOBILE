@@ -6,7 +6,7 @@ var master_volume := 0.8
 var music_volume := 0.65
 var effects_volume := 0.85
 var sensitivity := 1.0
-var graphics_quality := 1
+var graphics_quality := 0
 var language := "ru"
 var vibration_enabled := true
 var aim_assist_enabled := false
@@ -19,7 +19,7 @@ func load_settings() -> void:
 	music_volume = clampf(float(cfg.get_value("audio", "music", 0.65)), 0.0, 1.0)
 	effects_volume = clampf(float(cfg.get_value("audio", "effects", 0.85)), 0.0, 1.0)
 	sensitivity = clampf(float(cfg.get_value("controls", "sensitivity", 1.0)), 0.25, 2.5)
-	graphics_quality = clampi(int(cfg.get_value("graphics", "quality", 1)), 0, 2)
+	graphics_quality = clampi(int(cfg.get_value("graphics", "quality", 0)), 0, 2)
 	language = str(cfg.get_value("interface", "language", "ru"))
 	vibration_enabled = bool(cfg.get_value("controls", "vibration", true))
 	aim_assist_enabled = bool(cfg.get_value("controls", "aim_assist", false))
@@ -51,7 +51,7 @@ func apply_graphics() -> void:
 			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 		1:
 			viewport.msaa_3d = Viewport.MSAA_2X
-			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 		2:
 			viewport.msaa_3d = Viewport.MSAA_4X
 			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
