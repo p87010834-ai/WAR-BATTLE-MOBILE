@@ -218,10 +218,8 @@ func _build_world() -> void:
 	env.fog_light_color = Color(0.25, 0.36, 0.45)
 	env.fog_density = 0.00042
 	env.fog_sky_affect = 0.18
-	env.glow_enabled = true
-	env.glow_intensity = 0.22
-	env.glow_strength = 0.32
-	env.glow_bloom = 0.08
+	# Skip the full-screen bloom pass on mobile.
+	env.glow_enabled = false
 	env.ssao_enabled = false
 	env.ssil_enabled = false
 	world_env.environment = env
@@ -234,8 +232,8 @@ func _build_world() -> void:
 	sun.light_color = Color(1.0, 0.91, 0.78)
 	sun.light_angular_distance = 0.55
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = 115.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 68.0
 	sun.directional_shadow_fade_start = 0.82
 	sun.shadow_bias = 0.025
 	sun.shadow_normal_bias = 0.8
@@ -255,8 +253,8 @@ func _build_world() -> void:
 	var ground_mesh := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(180, 180)
-	plane.subdivide_width = 48
-	plane.subdivide_depth = 48
+	plane.subdivide_width = 12
+	plane.subdivide_depth = 12
 	ground_mesh.mesh = plane
 	var ground_shader := Shader.new()
 	ground_shader.code = """
@@ -283,10 +281,8 @@ float noise2(vec2 p) {
 void fragment() {
 	vec2 p = world_pos.xz * 0.115;
 	float broad = noise2(p);
-	float medium = noise2(p * 4.8);
-	float fine = noise2(p * 19.0);
-	float grain = hash21(floor(world_pos.xz * 34.0));
-	float n = broad * 0.48 + medium * 0.30 + fine * 0.16 + grain * 0.06;
+	float medium = noise2(p * 3.2);
+	float n = broad * 0.68 + medium * 0.32;
 	vec3 dark_soil = vec3(0.052, 0.058, 0.050);
 	vec3 earth = vec3(0.125, 0.112, 0.086);
 	vec3 grass = vec3(0.165, 0.188, 0.112);
@@ -294,12 +290,6 @@ void fragment() {
 	vec3 col = mix(dark_soil, earth, smoothstep(0.14, 0.58, n));
 	col = mix(col, grass, smoothstep(0.40, 0.74, n));
 	col = mix(col, dry_grass, smoothstep(0.72, 0.96, n) * 0.40);
-	float soil_grain = hash21(floor(world_pos.xz * 72.0));
-	float pebbles = smoothstep(0.82, 0.99, soil_grain) * 0.16;
-	col = mix(col, vec3(0.31, 0.275, 0.205), pebbles);
-	float fine_ruts = noise2(world_pos.xz * vec2(0.42, 2.8));
-	float track_wear = smoothstep(0.72, 0.91, fine_ruts) * 0.10;
-	col = mix(col, vec3(0.075, 0.068, 0.052), track_wear);
 	float damp = smoothstep(0.35, 0.7, broad) * (1.0 - smoothstep(0.68, 0.9, medium));
 	col *= 1.0 - damp * 0.18;
 	if (use_ground_texture) {
@@ -329,8 +319,8 @@ void fragment() {
 	var ocean := MeshInstance3D.new()
 	var ocean_mesh := PlaneMesh.new()
 	ocean_mesh.size = Vector2(100, 38)
-	ocean_mesh.subdivide_width = 48
-	ocean_mesh.subdivide_depth = 24
+	ocean_mesh.subdivide_width = 20
+	ocean_mesh.subdivide_depth = 10
 	ocean.mesh = ocean_mesh
 	ocean.position = Vector3(0, 0.035, -69)
 	var ocean_material := StandardMaterial3D.new()
