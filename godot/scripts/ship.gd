@@ -96,7 +96,7 @@ func _process(delta: float) -> void:
 	var speed_ratio := clampf(absf(current_speed) / maxf(cruise_speed, 0.1), 0.0, 1.0)
 	var wave_a := sin(_wave_phase * 1.15 + float(get_instance_id() % 17)) 
 	var wave_b := sin(_wave_phase * 1.73 + 1.2)
-	_visual_root.position.y = 0.12 + wave_a * 0.075 + wave_b * 0.035
+	_visual_root.position.y = wave_a * 0.035 + wave_b * 0.018
 	_visual_root.rotation.x = wave_b * 0.012 * (0.35 + speed_ratio)
 	_visual_root.rotation.z = _turn_visual * 0.035 * speed_ratio + wave_a * 0.009
 	_turn_visual = move_toward(_turn_visual, 0.0, delta * 1.8)
