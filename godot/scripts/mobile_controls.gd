@@ -188,7 +188,7 @@ func _fire_up() -> void:
 	Input.action_release(action)
 
 func _release_vehicle_actions() -> void:
-	for action in ["turn_left", "turn_right", "move_forward", "move_backward", "air_yaw_left", "air_yaw_right", "air_pitch_up", "air_pitch_down", "air_roll_left", "air_roll_right", "air_yaw_left", "air_yaw_right", "air_throttle_up", "air_throttle_down", "ship_turn_left", "ship_turn_right", "ship_forward", "ship_reverse", "fire", "air_fire", "ship_fire", "repair", "ship_repair"]:
+	for action in ["turn_left", "turn_right", "move_forward", "move_backward", "air_yaw_left", "air_yaw_right", "air_pitch_up", "air_pitch_down", "air_roll_left", "air_roll_right", "air_throttle_up", "air_throttle_down", "ship_turn_left", "ship_turn_right", "ship_forward", "ship_reverse", "fire", "air_fire", "ship_fire", "repair", "ship_repair"]:
 		if Input.is_action_pressed(action):
 			Input.action_release(action)
 
