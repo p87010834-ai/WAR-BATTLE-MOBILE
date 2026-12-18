@@ -178,7 +178,7 @@ func _player_flight(delta: float) -> void:
 	var yaw := Input.get_action_strength("air_yaw_right") - Input.get_action_strength("air_yaw_left")
 	# The mobile stick commands a coordinated bank-and-turn. Bank is limited
 	# and self-centres on release, so holding the stick cannot cause endless rolls.
-	yaw += roll * 1.35
+	yaw += roll * 0.55
 	throttle = clampf(throttle + Input.get_axis("air_throttle_down", "air_throttle_up") * delta * 0.35, 0.12, 1.0)
 	speed = move_toward(speed, max_speed * throttle, throttle_acceleration * delta)
 	stall_warning = speed < 22.0
