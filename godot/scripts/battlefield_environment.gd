@@ -159,25 +159,60 @@ func _add_craters_and_debris() -> void:
 		debris.scale.y = randf_range(0.6, 1.2)
 
 func _add_forest_details() -> void:
+	# Batch the perimeter forest into two MultiMeshes. The previous version
+	# created 216 separate MeshInstance3D nodes (and draw submissions) here.
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.16
+	trunk_mesh.bottom_radius = 0.16
+	trunk_mesh.height = 1.0
+	trunk_mesh.radial_segments = 7
+	var trunk_material := StandardMaterial3D.new()
+	trunk_material.albedo_color = Color(0.20, 0.14, 0.09)
+	trunk_material.roughness = 1.0
+	var trunks := MultiMesh.new()
+	trunks.transform_format = MultiMesh.TRANSFORM_3D
+	trunks.mesh = trunk_mesh
+	trunks.instance_count = 54
+	var crown_mesh := CylinderMesh.new()
+	crown_mesh.top_radius = 0.04
+	crown_mesh.bottom_radius = 1.65
+	crown_mesh.height = 2.2
+	crown_mesh.radial_segments = 8
+	var crown_material := StandardMaterial3D.new()
+	crown_material.albedo_color = Color(0.18, 0.22, 0.13)
+	crown_material.roughness = 1.0
+	var crowns := MultiMesh.new()
+	crowns.transform_format = MultiMesh.TRANSFORM_3D
+	crowns.use_colors = true
+	crowns.mesh = crown_mesh
+	crowns.instance_count = 162
+	var crown_index := 0
 	for i in range(54):
 		var x: float = randf_range(-86.0, 86.0)
 		var z: float = randf_range(-78.0, 68.0)
 		if Vector2(x, z - 18.0).length() < 38.0:
 			continue
 		var trunk_height := randf_range(2.4, 4.2)
-		_cylinder(self, randf_range(0.10, 0.19), trunk_height, Vector3(x, trunk_height * 0.5, z), _materials["wood"])
+		var trunk_basis := Basis.IDENTITY.scaled(Vector3(1.0, trunk_height, 1.0))
+		trunks.set_instance_transform(i, Transform3D(trunk_basis, Vector3(x, trunk_height * 0.5, z)))
 		for tier in range(3):
-			var crown := MeshInstance3D.new()
-			var crown_mesh := CylinderMesh.new()
-			crown_mesh.top_radius = 0.04
-			crown_mesh.bottom_radius = randf_range(1.0, 1.65) * (1.0 - float(tier) * 0.16)
-			crown_mesh.height = randf_range(1.7, 2.5)
-			crown_mesh.radial_segments = 8
-			crown.mesh = crown_mesh
-			crown.material_override = _materials["grass"]
-			crown.position = Vector3(x, 2.0 + float(tier) * 1.1, z)
-			add_child(crown)
-
+			var crown_height := randf_range(1.7, 2.5)
+			var crown_radius := randf_range(1.0, 1.65) * (1.0 - float(tier) * 0.16)
+			var crown_basis := Basis.IDENTITY.scaled(Vector3(1.0, crown_height / 2.2, crown_radius / 1.65))
+			var crown_at := Vector3(x, trunk_height * 0.55 + float(tier) * 1.1, z)
+			crowns.set_instance_transform(crown_index, Transform3D(crown_basis, crown_at))
+			var shade := randf_range(0.82, 1.12)
+			crowns.set_instance_color(crown_index, Color(shade, shade, shade * 0.9, 1.0))
+			crown_index += 1
+	crowns.instance_count = crown_index
+	var trunk_instance := MultiMeshInstance3D.new()
+	trunk_instance.multimesh = trunks
+	trunk_instance.material_override = trunk_material
+	add_child(trunk_instance)
+	var crown_instance := MultiMeshInstance3D.new()
+	crown_instance.multimesh = crowns
+	crown_instance.material_override = crown_material
+	add_child(crown_instance)
 func _add_outpost() -> void:
 	var tower := Node3D.new()
 	tower.position = Vector3(0.0, 0.0, -51.0)
@@ -298,42 +333,66 @@ func _add_rock_fields() -> void:
 
 
 func _add_ground_scars() -> void:
-	# Layered, shallow impact scars and exposed soil patches around the playable perimeter.
+	# Three batched MultiMeshes replace up to 140 separate scar/tuft nodes.
 	var soil_dark := _mat(Color(0.105, 0.095, 0.075), 1.0)
 	var soil_edge := _mat(Color(0.29, 0.25, 0.18), 1.0)
 	var dry_tuft := _mat(Color(0.31, 0.29, 0.17), 1.0)
+	var scar_mesh := CylinderMesh.new()
+	scar_mesh.top_radius = 1.0
+	scar_mesh.bottom_radius = 1.2
+	scar_mesh.height = 0.035
+	scar_mesh.radial_segments = 12
+	var scars := MultiMesh.new()
+	scars.transform_format = MultiMesh.TRANSFORM_3D
+	scars.mesh = scar_mesh
+	var lip_mesh := TorusMesh.new()
+	lip_mesh.inner_radius = 0.78
+	lip_mesh.outer_radius = 1.0
+	lip_mesh.rings = 6
+	lip_mesh.ring_segments = 12
+	var lips := MultiMesh.new()
+	lips.transform_format = MultiMesh.TRANSFORM_3D
+	lips.mesh = lip_mesh
+	var tuft_mesh := BoxMesh.new()
+	tuft_mesh.size = Vector3(0.08, 0.2, 0.42)
+	var tufts := MultiMesh.new()
+	tufts.transform_format = MultiMesh.TRANSFORM_3D
+	tufts.mesh = tuft_mesh
+	var scar_count := 0
+	var tuft_count := 0
 	for i in range(28):
 		var x := randf_range(-78.0, 78.0)
 		var z := randf_range(-70.0, 62.0)
 		if Vector2(x, z - 18.0).length() < 23.0:
 			continue
 		var radius := randf_range(0.8, 2.2)
-		var scar := MeshInstance3D.new()
-		var scar_mesh := CylinderMesh.new()
-		scar_mesh.top_radius = radius
-		scar_mesh.bottom_radius = radius * randf_range(1.05, 1.35)
-		scar_mesh.height = 0.035
-		scar_mesh.radial_segments = 16
-		scar.mesh = scar_mesh
-		scar.material_override = soil_dark
-		scar.position = Vector3(x, 0.045, z)
-		add_child(scar)
-		var lip := MeshInstance3D.new()
-		var lip_mesh := TorusMesh.new()
-		lip_mesh.inner_radius = radius * 0.78
-		lip_mesh.outer_radius = radius
-		lip_mesh.rings = 6
-		lip_mesh.ring_segments = 16
-		lip.mesh = lip_mesh
-		lip.material_override = soil_edge
-		lip.position = Vector3(x, 0.07, z)
-		lip.rotation.x = PI * 0.5
-		add_child(lip)
+		var scar_basis := Basis.IDENTITY.scaled(Vector3(radius, 1.0, radius))
+		scars.set_instance_transform(scar_count, Transform3D(scar_basis, Vector3(x, 0.045, z)))
+		var lip_basis := Basis(Vector3.RIGHT, PI * 0.5).scaled(Vector3(radius, radius, radius))
+		lips.set_instance_transform(scar_count, Transform3D(lip_basis, Vector3(x, 0.07, z)))
+		scar_count += 1
 		for tuft_index in range(3):
-			var tuft := _box(self, Vector3(0.08, randf_range(0.12, 0.28), 0.42), Vector3(x + randf_range(-radius, radius), 0.12, z + randf_range(-radius, radius)), dry_tuft, randf_range(-0.7, 0.7))
-			tuft.rotation.z = randf_range(-0.12, 0.12)
-
-
+			var tuft_basis := Basis(Vector3.UP, randf_range(-0.7, 0.7))
+			tuft_basis = tuft_basis.rotated(Vector3.FORWARD, randf_range(-0.12, 0.12))
+			tuft_basis = tuft_basis.scaled(Vector3(1.0, randf_range(0.6, 1.4), 1.0))
+			var tuft_at := Vector3(x + randf_range(-radius, radius), 0.12, z + randf_range(-radius, radius))
+			tufts.set_instance_transform(tuft_count, Transform3D(tuft_basis, tuft_at))
+			tuft_count += 1
+	 scars.instance_count = scar_count
+	lips.instance_count = scar_count
+	tufts.instance_count = tuft_count
+	var scar_instance := MultiMeshInstance3D.new()
+	scar_instance.multimesh = scars
+	scar_instance.material_override = soil_dark
+	add_child(scar_instance)
+	var lip_instance := MultiMeshInstance3D.new()
+	lip_instance.multimesh = lips
+	lip_instance.material_override = soil_edge
+	add_child(lip_instance)
+	var tuft_instance := MultiMeshInstance3D.new()
+	tuft_instance.multimesh = tufts
+	tuft_instance.material_override = dry_tuft
+	add_child(tuft_instance)
 func _add_scrub_and_grass() -> void:
 	# Instanced scrub clumps add silhouette variation without spawning hundreds of nodes.
 	var shrub_mesh := SphereMesh.new()
