@@ -258,6 +258,15 @@ func _run_test() -> void:
 		quit(1)
 		return
 
+	# The flight stick must provide both coordinated yaw and a bounded bank command.
+	controls.set("current_mode", "aircraft")
+	controls.call("_on_joystick_changed", Vector2(1.0, 0.0))
+	if not Input.is_action_pressed("air_roll_right") or not Input.is_action_pressed("air_yaw_right"):
+		push_error("SMOKE TEST: aircraft joystick did not trigger coordinated turn controls")
+		quit(1)
+		return
+	controls.call("_on_joystick_changed", Vector2.ZERO)
+	controls.set("current_mode", "tank")
 	# Instantiate the aircraft and verify its painted finish survives hangar recoloring.
 	var aircraft := WbmAircraft.new()
 	aircraft.team = 0
@@ -330,6 +339,19 @@ func _run_test() -> void:
 		return
 
 	# Instantiate the ship and verify the hull/deck surface texture is present.
+	# Naval deployments must align the hull waterline with the actual ocean surface.
+	var ocean_nodes := game.find_children("*", "MeshInstance3D", true, false)
+	var ocean_surface_y := 0.035
+	var spawned_friendly_ships := game.get("allied_ships") as Array
+	if spawned_friendly_ships.is_empty():
+		push_error("SMOKE TEST: naval battle did not spawn a friendly ship")
+		quit(1)
+		return
+	var deployed_ship := spawned_friendly_ships[0] as WbmShip
+	if absf(deployed_ship.global_position.y - 0.715) > 0.02:
+		push_error("SMOKE TEST: friendly ship spawn height is not aligned to the sea waterline")
+		quit(1)
+		return
 	var ship := WbmShip.new()
 	ship.team = 0
 	ship.position = Vector3(30, 0, 0)
