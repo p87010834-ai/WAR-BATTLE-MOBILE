@@ -40,6 +40,8 @@ var team_size := 3
 var camera_pivot: Node3D
 var battle_camera: Camera3D
 var player_spawn := Vector3(0, 0.15, 28)
+const NAVAL_WATER_SURFACE_Y := 0.035
+const NAVAL_HULL_WATERLINE_OFFSET := -0.68
 var enemy_spawns := [Vector3(-26, 0.15, -24), Vector3(0, 0.15, -30), Vector3(26, 0.15, -24), Vector3(12, 0.15, -42)]
 var ally_spawns := [Vector3(-9, 0.15, 23), Vector3(9, 0.15, 23)]
 
@@ -649,7 +651,7 @@ func _respawn_aircraft(faction: int) -> void:
 func _spawn_naval_battle() -> void:
 	var friendly_ship := WbmShip.new()
 	friendly_ship.team = 0
-	friendly_ship.position = Vector3(-24, 1.25, -69)
+	friendly_ship.position = Vector3(-24, NAVAL_WATER_SURFACE_Y - NAVAL_HULL_WATERLINE_OFFSET, -69)
 	friendly_ship.rotation.y = -PI / 2.0
 	friendly_ship.destroyed.connect(_on_ship_destroyed)
 	add_child(friendly_ship)
@@ -657,7 +659,7 @@ func _spawn_naval_battle() -> void:
 
 	var hostile_ship := WbmShip.new()
 	hostile_ship.team = 1
-	hostile_ship.position = Vector3(24, 1.25, -69)
+	hostile_ship.position = Vector3(24, NAVAL_WATER_SURFACE_Y - NAVAL_HULL_WATERLINE_OFFSET, -69)
 	hostile_ship.rotation.y = PI / 2.0
 	hostile_ship.destroyed.connect(_on_ship_destroyed)
 	add_child(hostile_ship)
@@ -681,7 +683,7 @@ func _respawn_ship(faction: int) -> void:
 		return
 	var vessel := WbmShip.new()
 	vessel.team = faction
-	vessel.position = Vector3(-24 if faction == 0 else 24, 1.25, -69)
+	vessel.position = Vector3(-24 if faction == 0 else 24, NAVAL_WATER_SURFACE_Y - NAVAL_HULL_WATERLINE_OFFSET, -69)
 	vessel.rotation.y = -PI / 2.0 if faction == 0 else PI / 2.0
 	vessel.destroyed.connect(_on_ship_destroyed)
 	add_child(vessel)
