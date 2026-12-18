@@ -340,15 +340,13 @@ func _run_test() -> void:
 
 	# Instantiate the ship and verify the hull/deck surface texture is present.
 	# Naval deployments must align the hull waterline with the actual ocean surface.
-	var ocean_nodes := game.find_children("*", "MeshInstance3D", true, false)
-	var ocean_surface_y := 0.035
 	var spawned_friendly_ships := game.get("allied_ships") as Array
 	if spawned_friendly_ships.is_empty():
 		push_error("SMOKE TEST: naval battle did not spawn a friendly ship")
 		quit(1)
 		return
 	var deployed_ship := spawned_friendly_ships[0] as WbmShip
-	if absf(deployed_ship.global_position.y - 0.715) > 0.02:
+	if absf(deployed_ship.global_position.y - 0.715) > 0.02 or absf(deployed_ship.global_position.y - 0.68 - 0.035) > 0.02:
 		push_error("SMOKE TEST: friendly ship spawn height is not aligned to the sea waterline")
 		quit(1)
 		return
@@ -494,8 +492,8 @@ func _run_test() -> void:
 		return
 	air_controls.set("current_mode", "aircraft")
 	air_controls.call("_on_joystick_changed", Vector2(1.0, 0.0))
-	if not Input.is_action_pressed("air_roll_right"):
-		push_error("SMOKE TEST: right joystick input did not reach aircraft roll controls")
+	if not Input.is_action_pressed("air_roll_right") or not Input.is_action_pressed("air_yaw_right"):
+		push_error("SMOKE TEST: right joystick input did not reach coordinated aircraft roll/yaw controls")
 		quit(1)
 		return
 	var initial_plane_forward := -player_plane.global_transform.basis.z
@@ -540,7 +538,7 @@ func _run_test() -> void:
 		push_error("SMOKE TEST: naval preset did not deploy the player in a ship")
 		quit(1)
 		return
-	if absf(player_ship.global_position.x) > 90.0 or absf(player_ship.global_position.z) > 90.0:
+	if absf(player_ship.global_position.x) > 50.0 or absf(player_ship.global_position.z + 69.0) > 19.0 or absf(player_ship.global_position.y - 0.715) > 0.02:
 		push_error("SMOKE TEST: player ship spawned outside the playable battlefield")
 		quit(1)
 		return
