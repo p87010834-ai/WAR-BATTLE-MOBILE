@@ -200,7 +200,7 @@ func _add_forest_details() -> void:
 		for tier in range(3):
 			var crown_height := randf_range(1.7, 2.5)
 			var crown_radius := randf_range(1.0, 1.65) * (1.0 - float(tier) * 0.16)
-			var crown_basis := Basis.IDENTITY.scaled(Vector3(1.0, crown_height / 2.2, crown_radius / 1.65))
+			var crown_basis := Basis.IDENTITY.scaled(Vector3(crown_radius / 1.65, crown_height / 2.2, crown_radius / 1.65))
 			var crown_at := Vector3(x, trunk_height * 0.55 + float(tier) * 1.1, z)
 			crowns.set_instance_transform(crown_index, Transform3D(crown_basis, crown_at))
 			var shade := randf_range(0.82, 1.12)
