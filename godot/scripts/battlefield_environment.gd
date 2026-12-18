@@ -187,6 +187,7 @@ func _add_forest_details() -> void:
 	crowns.mesh = crown_mesh
 	crowns.instance_count = 162
 	var crown_index := 0
+	var trunk_index := 0
 	for i in range(54):
 		var x: float = randf_range(-86.0, 86.0)
 		var z: float = randf_range(-78.0, 68.0)
@@ -194,7 +195,8 @@ func _add_forest_details() -> void:
 			continue
 		var trunk_height := randf_range(2.4, 4.2)
 		var trunk_basis := Basis.IDENTITY.scaled(Vector3(1.0, trunk_height, 1.0))
-		trunks.set_instance_transform(i, Transform3D(trunk_basis, Vector3(x, trunk_height * 0.5, z)))
+		trunks.set_instance_transform(trunk_index, Transform3D(trunk_basis, Vector3(x, trunk_height * 0.5, z)))
+		trunk_index += 1
 		for tier in range(3):
 			var crown_height := randf_range(1.7, 2.5)
 			var crown_radius := randf_range(1.0, 1.65) * (1.0 - float(tier) * 0.16)
@@ -205,6 +207,7 @@ func _add_forest_details() -> void:
 			crowns.set_instance_color(crown_index, Color(shade, shade, shade * 0.9, 1.0))
 			crown_index += 1
 	crowns.instance_count = crown_index
+	trunks.instance_count = trunk_index
 	var trunk_instance := MultiMeshInstance3D.new()
 	trunk_instance.multimesh = trunks
 	trunk_instance.material_override = trunk_material
@@ -358,6 +361,9 @@ func _add_ground_scars() -> void:
 	var tufts := MultiMesh.new()
 	tufts.transform_format = MultiMesh.TRANSFORM_3D
 	tufts.mesh = tuft_mesh
+	scars.instance_count = 28
+	lips.instance_count = 28
+	tufts.instance_count = 84
 	var scar_count := 0
 	var tuft_count := 0
 	for i in range(28):
