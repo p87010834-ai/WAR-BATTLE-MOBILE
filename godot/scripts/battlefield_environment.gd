@@ -384,7 +384,7 @@ func _add_ground_scars() -> void:
 			var tuft_at := Vector3(x + randf_range(-radius, radius), 0.12, z + randf_range(-radius, radius))
 			tufts.set_instance_transform(tuft_count, Transform3D(tuft_basis, tuft_at))
 			tuft_count += 1
-	 scars.instance_count = scar_count
+	scars.instance_count = scar_count
 	lips.instance_count = scar_count
 	tufts.instance_count = tuft_count
 	var scar_instance := MultiMeshInstance3D.new()
