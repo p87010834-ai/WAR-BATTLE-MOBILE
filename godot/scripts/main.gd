@@ -312,9 +312,12 @@ void fragment() {
 	ground.add_child(ground_mesh)
 	var ground_collision := CollisionShape3D.new()
 	var ground_shape := BoxShape3D.new()
-	ground_shape.size = Vector3(180, 1, 180)
+	# Keep the naval water basin free of the land collision slab. Ships sit
+	# partly below the water surface; a full-width ground collider here would
+	# push their hulls upward and break the waterline.
+	ground_shape.size = Vector3(180, 1, 140)
 	ground_collision.shape = ground_shape
-	ground_collision.position.y = -0.5
+	ground_collision.position = Vector3(0.0, -0.5, 20.0)
 	ground.add_child(ground_collision)
 	add_child(ground)
 
