@@ -163,11 +163,20 @@ func spawn_impact(at: Vector3) -> void:
 
 func _process(_delta: float) -> void:
 	for instance_id in _engine_players.keys():
-		var player: AudioStreamPlayer3D = _engine_players[instance_id]
-		if not is_instance_valid(player) or not is_instance_valid(player.get_parent()):
+		# Keep the dictionary value untyped until its lifetime is checked. A
+		# freed Object cannot safely be assigned to a typed object variable.
+		var player_ref: Variant = _engine_players[instance_id]
+		if not is_instance_valid(player_ref):
 			_engine_players.erase(instance_id)
 			continue
-		var vehicle := player.get_parent()
+		var player := player_ref as AudioStreamPlayer3D
+		if player == null:
+			_engine_players.erase(instance_id)
+			continue
+		var vehicle: Variant = player.get_parent()
+		if not is_instance_valid(vehicle):
+			_engine_players.erase(instance_id)
+			continue
 		var speed_value := 0.0
 		if vehicle is WbmTank:
 			speed_value = (vehicle as WbmTank).velocity.length()
