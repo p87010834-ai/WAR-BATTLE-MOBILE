@@ -346,7 +346,10 @@ func _run_test() -> void:
 		quit(1)
 		return
 	var deployed_ship := spawned_friendly_ships[0] as WbmShip
-	if absf(deployed_ship.global_position.y - 0.715) > 0.02 or absf(deployed_ship.global_position.y - 0.68 - 0.035) > 0.02:
+	# Let physics settle once: the ship must remain at its intended draft rather
+	# than being lifted by the land collider under the ocean basin.
+	await physics_frame
+	if absf(deployed_ship.global_position.y - 0.715) > 0.02 or absf(deployed_ship.global_position.y + (-0.68) - 0.035) > 0.02:
 		push_error("SMOKE TEST: friendly ship spawn height is not aligned to the sea waterline")
 		quit(1)
 		return
