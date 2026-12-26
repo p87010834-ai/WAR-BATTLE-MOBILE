@@ -355,9 +355,9 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform vec3 deep_color : source_color = vec3(0.012, 0.075, 0.12);
 uniform vec3 shallow_color : source_color = vec3(0.055, 0.23, 0.28);
 void vertex() {
-	float wave_a = sin(VERTEX.x * 0.19 + TIME * 1.25) * 0.13;
-	float wave_b = cos(VERTEX.z * 0.24 - TIME * 0.82) * 0.10;
-	float wave_c = sin((VERTEX.x + VERTEX.z) * 0.11 + TIME * 0.6) * 0.07;
+	float wave_a = sin(VERTEX.x * 0.19 + TIME * 1.25) * 0.035;
+	float wave_b = cos(VERTEX.z * 0.24 - TIME * 0.82) * 0.025;
+	float wave_c = sin((VERTEX.x + VERTEX.z) * 0.11 + TIME * 0.6) * 0.015;
 	VERTEX.y += wave_a + wave_b + wave_c;
 }
 void fragment() {
