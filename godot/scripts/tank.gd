@@ -14,6 +14,7 @@ var health := 100.0
 var reload_left := 0.0
 var target: Node3D
 var ai_fire_timer := 0.0
+var ai_target_scan_timer := 0.0
 var turret: Node3D
 var muzzle: Marker3D
 var hull_material: StandardMaterial3D
@@ -424,8 +425,10 @@ func _player_drive(delta: float) -> void:
 		fire_shell()
 
 func _bot_drive(delta: float) -> void:
-	if not is_instance_valid(target) or float(target.get("health")) <= 0.0 or int(target.get("team")) == team:
+	ai_target_scan_timer -= delta
+	if ai_target_scan_timer <= 0.0 or not is_instance_valid(target) or float(target.get("health")) <= 0.0 or int(target.get("team")) == team:
 		target = _find_nearest_opponent()
+		ai_target_scan_timer = 0.75
 	if not is_instance_valid(target):
 		velocity = Vector3.ZERO
 		return
