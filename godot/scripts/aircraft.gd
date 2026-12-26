@@ -198,7 +198,9 @@ func _player_flight(delta: float) -> void:
 	rotate_object_local(Vector3.FORWARD, next_bank - _bank_angle)
 	_bank_angle = next_bank
 	rotate_object_local(Vector3.RIGHT, pitch * turn_rate * control_authority * delta)
-	rotate(Vector3.UP, yaw * turn_rate * control_authority * delta)
+	# Yaw must stay aligned to world-up; rotating around the banked local
+	# up-axis couples rudder input to roll and can prevent a clean horizontal turn.
+	global_rotate(Vector3.UP, yaw * turn_rate * control_authority * delta)
 	velocity = -global_transform.basis.z * speed
 	if stall_warning:
 		velocity += Vector3.DOWN * (22.0 - speed) * 0.22
