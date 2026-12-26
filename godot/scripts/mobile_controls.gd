@@ -108,10 +108,11 @@ func _button_style(color: Color) -> StyleBoxFlat:
 
 func _on_joystick_changed(value: Vector2) -> void:
 	if current_mode == "aircraft":
+		# Horizontal stick input banks the aircraft; _player_flight adds
+		# coordinated yaw from that bank. Do not also press rudder here,
+		# otherwise the same stick movement applies yaw twice.
 		_set_action("air_roll_left", value.x < -0.18)
 		_set_action("air_roll_right", value.x > 0.18)
-		_set_action("air_yaw_left", value.x < -0.18)
-		_set_action("air_yaw_right", value.x > 0.18)
 		_set_action("air_pitch_up", value.y < -0.18)
 		_set_action("air_pitch_down", value.y > 0.18)
 	elif current_mode == "ship":
