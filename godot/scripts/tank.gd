@@ -26,6 +26,7 @@ var repair_progress := 0.0
 var repair_cooldown := 0.0
 var _road_wheels: Array[MeshInstance3D] = []
 var _suspension_phase := 0.0
+var _wheel_visual_timer := 0.0
 
 func apply_hangar_paint(paint: Color) -> void:
 	if is_instance_valid(hull_material):
@@ -382,10 +383,17 @@ func _add_cylinder(parent: Node3D, radius: float, height: float, at: Vector3, an
 	return node
 func _process(delta: float) -> void:
 	var travel_speed := Vector2(velocity.x, velocity.z).length()
-	var wheel_rate := travel_speed * 0.72
-	for wheel in _road_wheels:
-		if is_instance_valid(wheel):
-			wheel.rotate_object_local(Vector3.RIGHT, wheel_rate * delta)
+	# Wheel meshes are decorative: skip stationary tanks and update their
+	# rotation at 20 Hz instead of iterating every wheel on every render frame.
+	if travel_speed > 0.15:
+		_wheel_visual_timer -= delta
+		if _wheel_visual_timer <= 0.0:
+			var visual_step := delta + maxf(0.0, -_wheel_visual_timer)
+			var wheel_rotation := travel_speed * 0.72 * visual_step
+			for wheel in _road_wheels:
+				if is_instance_valid(wheel):
+					wheel.rotate_object_local(Vector3.RIGHT, wheel_rotation)
+			_wheel_visual_timer = 0.05
 	_suspension_phase += delta * (2.0 + travel_speed * 0.55)
 	if is_instance_valid(turret) and is_instance_valid(target) and not is_player:
 		var target_local := to_local(target.global_position)
