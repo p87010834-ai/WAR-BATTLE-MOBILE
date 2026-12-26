@@ -261,8 +261,8 @@ func _run_test() -> void:
 	# The flight stick must provide both coordinated yaw and a bounded bank command.
 	controls.set("current_mode", "aircraft")
 	controls.call("_on_joystick_changed", Vector2(1.0, 0.0))
-	if not Input.is_action_pressed("air_roll_right") or not Input.is_action_pressed("air_yaw_right"):
-		push_error("SMOKE TEST: aircraft joystick did not trigger coordinated turn controls")
+	if not Input.is_action_pressed("air_roll_right") or Input.is_action_pressed("air_yaw_right"):
+		push_error("SMOKE TEST: aircraft joystick must bank without duplicating rudder yaw")
 		quit(1)
 		return
 	controls.call("_on_joystick_changed", Vector2.ZERO)
@@ -519,8 +519,8 @@ func _run_test() -> void:
 		return
 	air_controls.set("current_mode", "aircraft")
 	air_controls.call("_on_joystick_changed", Vector2(1.0, 0.0))
-	if not Input.is_action_pressed("air_roll_right") or not Input.is_action_pressed("air_yaw_right"):
-		push_error("SMOKE TEST: right joystick input did not reach coordinated aircraft roll/yaw controls")
+	if not Input.is_action_pressed("air_roll_right") or Input.is_action_pressed("air_yaw_right"):
+		push_error("SMOKE TEST: right joystick must bank without duplicating rudder yaw")
 		quit(1)
 		return
 	var initial_plane_forward := -player_plane.global_transform.basis.z
