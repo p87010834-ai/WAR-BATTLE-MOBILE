@@ -28,6 +28,7 @@ var _deck_material: StandardMaterial3D
 var _visual_root: Node3D
 var _wave_phase := 0.0
 var _turn_visual := 0.0
+var _wake_mesh: PlaneMesh
 
 func apply_hangar_paint(paint: Color) -> void:
 	if is_instance_valid(_hull_material):
@@ -84,6 +85,8 @@ func _ready() -> void:
 	add_to_group("combat_vehicles")
 	add_to_group("naval_vehicles")
 	health = max_health
+	_wake_mesh = PlaneMesh.new()
+	_wake_mesh.size = Vector2(2.0, 4.8)
 	_build_ship()
 	var audio := get_tree().get_first_node_in_group("wbm_audio_manager")
 	if audio:
@@ -142,9 +145,7 @@ func _update_wake(delta: float) -> void:
 		return
 	wake_timer = 0.42
 	var wake := MeshInstance3D.new()
-	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(2.0, 4.8)
-	wake.mesh = mesh
+	wake.mesh = _wake_mesh
 	var material := StandardMaterial3D.new()
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
