@@ -28,6 +28,8 @@ var score_label: Label
 var telemetry_label: Label
 var telemetry_refresh := 0.0
 var replay_sample_timer := 0.0
+var capture_update_timer := 0.0
+var capture_update_elapsed := 0.0
 var score := 0
 var team_score := [0, 0]
 var score_remainder := [0.0, 0.0]
@@ -122,9 +124,19 @@ func _process(delta: float) -> void:
 			ui_manager.show_match_results(won, team_score[0], team_score[1])
 		return
 
-	var living := _get_alive_combat_vehicles()
+	# Capture presence checks are simulation work, not render work.
+	# Run them at 10 Hz and pass the accumulated time so capture speed stays
+	# consistent while avoiding a full vehicle scan on every rendered frame.
+	capture_update_timer -= delta
+	capture_update_elapsed += delta
+	if capture_update_timer <= 0.0:
+		var capture_step := capture_update_elapsed
+		capture_update_elapsed = 0.0
+		capture_update_timer = 0.1
+		var living := _get_alive_combat_vehicles()
+		for point in capture_points:
+			point.update_control(living, capture_step)
 	for point in capture_points:
-		point.update_control(living, delta)
 		if point.owner_team >= 0:
 			score_remainder[point.owner_team] += delta * 2.0
 			if score_remainder[point.owner_team] >= 1.0:
