@@ -34,6 +34,7 @@ var _right_aileron: Node3D
 var _elevator: Node3D
 var _rudder: Node3D
 var _visual_time := 0.0
+var _control_surface_timer := 0.05
 var _bank_angle := 0.0
 
 func apply_hangar_paint(paint: Color) -> void:
@@ -100,6 +101,12 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_propeller):
 		var engine_factor := clampf(engine_health / 100.0, 0.0, 1.0)
 		_propeller.rotate_object_local(Vector3(0, 0, 1), delta * (18.0 + speed * 0.9) * engine_factor)
+	# Tiny idle control-surface movements are decorative; update them at 20 Hz.
+	# Keep the propeller above on every frame so its motion remains smooth.
+	_control_surface_timer -= delta
+	if _control_surface_timer > 0.0:
+		return
+	_control_surface_timer = 0.05
 	var control_factor := clampf(control_health / 100.0, 0.2, 1.0)
 	if is_instance_valid(_left_aileron):
 		_left_aileron.rotation.z = sin(_visual_time * 2.4) * 0.025 * control_factor
