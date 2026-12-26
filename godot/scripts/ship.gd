@@ -15,6 +15,7 @@ var health := 300.0
 var is_player := false
 var weapon_cooldown := 0.0
 var target: Node3D
+var ai_target_scan_timer := 0.0
 var current_speed := 0.0
 var engine_health := 100.0
 var steering_health := 100.0
@@ -160,8 +161,10 @@ func _update_wake(delta: float) -> void:
 	tween.tween_callback(wake.queue_free)
 
 func _ai_naval_combat(delta: float) -> float:
-	if not is_instance_valid(target) or not target.is_in_group("naval_vehicles") or float(target.get("health")) <= 0.0:
+	ai_target_scan_timer -= delta
+	if ai_target_scan_timer <= 0.0 or not is_instance_valid(target) or not target.is_in_group("naval_vehicles") or float(target.get("health")) <= 0.0:
 		target = _find_enemy_ship()
+		ai_target_scan_timer = 1.0
 	if not is_instance_valid(target):
 		return 0.2
 	var to_target := target.global_position - global_position
