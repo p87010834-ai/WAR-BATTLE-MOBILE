@@ -144,7 +144,9 @@ func _update_wake(delta: float) -> void:
 	wake_timer -= delta
 	if absf(current_speed) < 1.4 or wake_timer > 0.0:
 		return
-	wake_timer = 0.42
+	# Wake particles are cosmetic; emit less often to avoid frequent node,
+	# material and tween allocations when several ships are active.
+	wake_timer = 0.8
 	var wake := MeshInstance3D.new()
 	wake.mesh = _wake_mesh
 	var material := StandardMaterial3D.new()
