@@ -26,7 +26,7 @@ var repair_progress := 0.0
 var repair_cooldown := 0.0
 var _road_wheels: Array[MeshInstance3D] = []
 var _suspension_phase := 0.0
-var _wheel_visual_timer := 0.0
+var _wheel_visual_timer := 0.05
 
 func apply_hangar_paint(paint: Color) -> void:
 	if is_instance_valid(hull_material):
@@ -388,7 +388,7 @@ func _process(delta: float) -> void:
 	if travel_speed > 0.15:
 		_wheel_visual_timer -= delta
 		if _wheel_visual_timer <= 0.0:
-			var visual_step := delta + maxf(0.0, -_wheel_visual_timer)
+			var visual_step := 0.05 + maxf(0.0, -_wheel_visual_timer)
 			var wheel_rotation := travel_speed * 0.72 * visual_step
 			for wheel in _road_wheels:
 				if is_instance_valid(wheel):
