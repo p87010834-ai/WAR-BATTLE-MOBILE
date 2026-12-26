@@ -268,11 +268,29 @@ func _run_test() -> void:
 	controls.call("_on_joystick_changed", Vector2.ZERO)
 	controls.set("current_mode", "tank")
 	# Instantiate the aircraft and verify its painted finish survives hangar recoloring.
+	# Module damage must affect the corresponding vehicle subsystem, not only hull HP.
+	var damage_test_tank := WbmTank.new()
+	damage_test_tank.team = 0
+	game.add_child(damage_test_tank)
+	await process_frame
+	var tank_health_before := damage_test_tank.health
+	damage_test_tank.apply_damage(12.0, 1, damage_test_tank.to_global(Vector3(0.0, 0.0, 2.0)))
+	if damage_test_tank.health >= tank_health_before or not bool(damage_test_tank.get("engine_damaged")):
+		push_error("SMOKE TEST: rear tank impact did not damage the engine module")
+		quit(1)
+		return
+
 	var aircraft := WbmAircraft.new()
 	aircraft.team = 0
 	aircraft.position = Vector3(0, 40, 0)
 	game.add_child(aircraft)
 	await process_frame
+	var aircraft_health_before := aircraft.health
+	aircraft.apply_damage(10.0, 1, aircraft.to_global(Vector3(2.0, 0.0, 0.0)))
+	if aircraft.health >= aircraft_health_before or aircraft.engine_health >= 100.0:
+		push_error("SMOKE TEST: aircraft side impact did not damage the engine module")
+		quit(1)
+		return
 	var aircraft_material := aircraft.get("_visual_material") as StandardMaterial3D
 	if aircraft_material == null or aircraft_material.albedo_texture == null:
 		push_error("SMOKE TEST: aircraft painted surface texture was not created")
@@ -358,6 +376,12 @@ func _run_test() -> void:
 	ship.position = Vector3(30, 0, 0)
 	game.add_child(ship)
 	await process_frame
+	var ship_health_before := ship.health
+	ship.apply_damage(10.0, 1, ship.to_global(Vector3(0.0, 0.0, 4.0)))
+	if ship.health >= ship_health_before or ship.engine_health >= 100.0:
+		push_error("SMOKE TEST: aft ship impact did not damage the engine module")
+		quit(1)
+		return
 	var ship_hull_material := ship.get("_hull_material") as StandardMaterial3D
 	if ship_hull_material == null or ship_hull_material.albedo_texture == null:
 		push_error("SMOKE TEST: ship hull surface texture was not created")
