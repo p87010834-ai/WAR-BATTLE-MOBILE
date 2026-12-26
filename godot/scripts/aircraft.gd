@@ -17,6 +17,7 @@ var fire_cooldown := 0.0
 var gun_audio_timer := 0.0
 var is_player := false
 var target: Node3D
+var ai_target_scan_timer := 0.0
 var _visual_material: StandardMaterial3D
 var _control_surface_material: StandardMaterial3D
 var _fairing_material: StandardMaterial3D
@@ -149,8 +150,10 @@ func _physics_process(delta: float) -> void:
 		velocity.y = minf(0.0, velocity.y)
 
 func _ai_flight(delta: float) -> void:
-	if not is_instance_valid(target) or not target.has_method("apply_damage") or float(target.get("health")) <= 0.0:
+	ai_target_scan_timer -= delta
+	if ai_target_scan_timer <= 0.0 or not is_instance_valid(target) or not target.has_method("apply_damage") or float(target.get("health")) <= 0.0:
 		target = _find_enemy_target()
+		ai_target_scan_timer = 0.9
 	if not is_instance_valid(target):
 		velocity = -global_transform.basis.z * speed
 		return
