@@ -30,6 +30,7 @@ var _visual_root: Node3D
 var _wave_phase := 0.0
 var _turn_visual := 0.0
 var _wake_mesh: PlaneMesh
+var _ship_scorch_marks: Array[MeshInstance3D] = []
 
 func apply_hangar_paint(paint: Color) -> void:
 	if is_instance_valid(_hull_material):
@@ -242,6 +243,11 @@ func _launch_naval_shell(victim: Node3D, damage: float) -> void:
 	shell.global_position = launch_position
 
 func _add_ship_scorch(world_position: Vector3) -> void:
+	_ship_scorch_marks.erase(null)
+	while _ship_scorch_marks.size() >= 8:
+		var oldest_mark: MeshInstance3D = _ship_scorch_marks.pop_front()
+		if is_instance_valid(oldest_mark):
+			oldest_mark.queue_free()
 	var mark := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.42
@@ -252,6 +258,7 @@ func _add_ship_scorch(world_position: Vector3) -> void:
 	mark.position = to_local(world_position)
 	mark.scale = Vector3(1.5, 0.16, 0.85)
 	add_child(mark)
+	_ship_scorch_marks.append(mark)
 
 func apply_damage(amount: float, attacker_team: int, impact: Vector3 = Vector3.ZERO) -> void:
 	if attacker_team == team or health <= 0.0:
