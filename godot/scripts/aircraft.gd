@@ -38,6 +38,7 @@ var _visual_time := 0.0
 var _control_surface_timer := 0.05
 var _bank_angle := 0.0
 
+var _aircraft_scorch_marks: Array[MeshInstance3D] = []
 func apply_hangar_paint(paint: Color) -> void:
 	if is_instance_valid(_visual_material):
 		_visual_material.albedo_color = paint
@@ -534,6 +535,11 @@ func _build_aircraft() -> void:
 		_air_box(Vector3(0.025, 0.34, 0.035), Vector3(antenna_x, 0.63, 1.05), steel_air())
 
 func _add_aircraft_scorch(impact: Vector3) -> void:
+	_aircraft_scorch_marks.erase(null)
+	while _aircraft_scorch_marks.size() >= 6:
+		var oldest_mark: MeshInstance3D = _aircraft_scorch_marks.pop_front()
+		if is_instance_valid(oldest_mark):
+			oldest_mark.queue_free()
 	var mark := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.3
@@ -544,6 +550,7 @@ func _add_aircraft_scorch(impact: Vector3) -> void:
 	mark.position = to_local(impact)
 	mark.scale = Vector3(1.25, 0.2, 0.7)
 	add_child(mark)
+	_aircraft_scorch_marks.append(mark)
 
 
 func _make_aircraft_surface_texture() -> NoiseTexture2D:
