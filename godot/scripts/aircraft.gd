@@ -175,7 +175,9 @@ func _ai_flight(delta: float) -> void:
 func _find_enemy_target() -> Node3D:
 	var best: Node3D
 	var best_distance := INF
-	for candidate in get_tree().get_nodes_in_group("combat_vehicles"):
+	var manager := get_tree().get_first_node_in_group("game_manager")
+	var candidates: Array = manager.get_combat_vehicle_snapshot() if manager and manager.has_method("get_combat_vehicle_snapshot") else get_tree().get_nodes_in_group("combat_vehicles")
+	for candidate in candidates:
 		if not is_instance_valid(candidate) or not candidate.has_method("apply_damage"):
 			continue
 		if int(candidate.get("team")) == team or float(candidate.get("health")) <= 0.0:
