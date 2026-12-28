@@ -566,7 +566,7 @@ func _run_test() -> void:
 		quit(1)
 		return
 	if absf(player_ship.global_position.x) > 50.0 or absf(player_ship.global_position.z + 69.0) > 19.0 or absf(player_ship.global_position.y - 0.715) > 0.02:
-		push_error("SMOKE TEST: player ship spawned outside the playable battlefield")
+		push_error("SMOKE TEST: player ship spawned outside the playable battlefield; actual position=%s, expected x within 50, z near -69, y near 0.715" % str(player_ship.global_position))
 		quit(1)
 		return
 	naval_game.call("switch_player_vehicle")
