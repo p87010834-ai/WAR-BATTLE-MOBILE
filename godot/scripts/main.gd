@@ -30,6 +30,8 @@ var telemetry_refresh := 0.0
 var replay_sample_timer := 0.0
 var capture_update_timer := 0.0
 var capture_update_elapsed := 0.0
+var _combat_vehicle_cache: Array[Node3D] = []
+var _combat_vehicle_cache_timer := 0.0
 var score := 0
 var team_score := [0, 0]
 var score_remainder := [0.0, 0.0]
@@ -94,6 +96,10 @@ func start_match() -> void:
 func _process(delta: float) -> void:
 	if match_over:
 		return
+	_combat_vehicle_cache_timer -= delta
+	if _combat_vehicle_cache_timer <= 0.0:
+		_refresh_combat_vehicle_cache()
+		_combat_vehicle_cache_timer = 0.1
 	telemetry_refresh -= delta
 	if telemetry_refresh <= 0.0 and is_instance_valid(telemetry_label):
 		telemetry_refresh = 0.5
@@ -737,12 +743,19 @@ func _get_alive_tanks() -> Array[WbmTank]:
 			result.append(tank)
 	return result
 
-func _get_alive_combat_vehicles() -> Array[Node3D]:
-	var result: Array[Node3D] = []
+func _refresh_combat_vehicle_cache() -> void:
+	_combat_vehicle_cache.clear()
 	for vehicle in get_tree().get_nodes_in_group("combat_vehicles"):
 		if is_instance_valid(vehicle) and vehicle is Node3D and float(vehicle.get("health")) > 0.0:
-			result.append(vehicle as Node3D)
-	return result
+			_combat_vehicle_cache.append(vehicle as Node3D)
+
+func get_combat_vehicle_snapshot() -> Array[Node3D]:
+	# Return the same short-lived snapshot to every bot. The manager rebuilds
+	# it at 10 Hz, rather than each AI unit allocating its own scene-tree scan.
+	return _combat_vehicle_cache
+
+func _get_alive_combat_vehicles() -> Array[Node3D]:
+	return _combat_vehicle_cache
 
 func _on_capture_point_captured(team: int) -> void:
 	if team == 0:
