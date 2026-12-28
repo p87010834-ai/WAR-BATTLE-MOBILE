@@ -91,6 +91,8 @@ func _ready() -> void:
 		audio.attach_engine(self, "tank")
 	if not is_player:
 		ai_fire_timer = randf_range(0.5, 1.5)
+		# Desynchronize bot target scans so a full team does not scan on one frame.
+		ai_target_scan_timer = randf_range(0.0, 0.75)
 
 func _build_vehicle() -> void:
 	var body_shape := CollisionShape3D.new()
