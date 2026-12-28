@@ -29,6 +29,7 @@ var _road_wheels: Array[MeshInstance3D] = []
 var _suspension_phase := 0.0
 var _wheel_visual_timer := 0.05
 
+var _tank_scorch_marks: Array[MeshInstance3D] = []
 func apply_hangar_paint(paint: Color) -> void:
 	if is_instance_valid(hull_material):
 		hull_material.albedo_color = paint
@@ -536,6 +537,11 @@ func _apply_module_damage(impact_position: Vector3) -> void:
 		hull_material.albedo_color = Color(0.38, 0.22, 0.12) if (engine_damaged or track_damaged) else Color(0.48, 0.34, 0.16)
 
 func _add_impact_scorch(world_position: Vector3) -> void:
+	_tank_scorch_marks.erase(null)
+	while _tank_scorch_marks.size() >= 8:
+		var oldest_mark: MeshInstance3D = _tank_scorch_marks.pop_front()
+		if is_instance_valid(oldest_mark):
+			oldest_mark.queue_free()
 	var mark := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.24
@@ -546,6 +552,7 @@ func _add_impact_scorch(world_position: Vector3) -> void:
 	mark.position = to_local(world_position)
 	mark.scale = Vector3(1.0, 0.18, 1.35)
 	add_child(mark)
+	_tank_scorch_marks.append(mark)
 
 func apply_damage(amount: float, attacker_team: int, impact_position: Vector3 = Vector3.ZERO) -> void:
 	if attacker_team == team or health <= 0.0:
