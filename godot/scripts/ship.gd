@@ -187,7 +187,9 @@ func _ai_naval_combat(delta: float) -> float:
 func _find_enemy_ship() -> Node3D:
 	var best: Node3D
 	var best_distance := INF
-	for candidate in get_tree().get_nodes_in_group("naval_vehicles"):
+	var manager := get_tree().get_first_node_in_group("game_manager")
+	var candidates: Array = manager.get_combat_vehicle_snapshot() if manager and manager.has_method("get_combat_vehicle_snapshot") else get_tree().get_nodes_in_group("naval_vehicles")
+	for candidate in candidates:
 		if not is_instance_valid(candidate) or int(candidate.get("team")) == team or float(candidate.get("health")) <= 0.0:
 			continue
 		var distance := global_position.distance_squared_to(candidate.global_position)
