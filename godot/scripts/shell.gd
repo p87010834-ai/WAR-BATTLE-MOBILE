@@ -1,4 +1,9 @@
 extends Area3D
+class_name WbmShell
+
+static var active_count := 0
+const MAX_ACTIVE := 72
+var _counted_active := false
 
 var direction := Vector3.FORWARD
 var speed := 55.0
@@ -9,6 +14,8 @@ var shooter_id := 0
 var ray_query: PhysicsRayQueryParameters3D
 
 func _ready() -> void:
+	active_count += 1
+	_counted_active = true
 	direction = get_meta("direction", Vector3.FORWARD).normalized()
 	speed = float(get_meta("speed", 55.0))
 	damage = float(get_meta("damage", 28.0))
@@ -25,6 +32,11 @@ func _ready() -> void:
 	ray_query.collide_with_areas = false
 	ray_query.collide_with_bodies = true
 	ray_query.exclude = excluded
+
+func _exit_tree() -> void:
+	if _counted_active:
+		active_count = maxi(0, active_count - 1)
+		_counted_active = false
 
 func _physics_process(delta: float) -> void:
 	var start := global_position
