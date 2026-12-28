@@ -96,6 +96,9 @@ func _ready() -> void:
 	var audio := get_tree().get_first_node_in_group("wbm_audio_manager")
 	if audio:
 		audio.attach_engine(self, "aircraft")
+	if not is_player:
+		# Spread target acquisition across frames when many aircraft are active.
+		ai_target_scan_timer = randf_range(0.0, 0.9)
 
 func _process(delta: float) -> void:
 	_visual_time += delta
