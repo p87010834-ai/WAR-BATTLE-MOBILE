@@ -214,7 +214,7 @@ func _player_flight(delta: float) -> void:
 		fire_weapon()
 
 func fire_weapon() -> void:
-	if fire_cooldown > 0.0:
+	if fire_cooldown > 0.0 or WbmAircraftBullet.active_count >= WbmAircraftBullet.MAX_ACTIVE:
 		return
 	fire_cooldown = 0.18
 	var bolt := Area3D.new()
