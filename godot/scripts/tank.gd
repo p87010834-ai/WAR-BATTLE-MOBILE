@@ -396,10 +396,6 @@ func _process(delta: float) -> void:
 					wheel.rotate_object_local(Vector3.RIGHT, wheel_rotation)
 			_wheel_visual_timer = 0.05
 	_suspension_phase += delta * (2.0 + travel_speed * 0.55)
-	if is_instance_valid(turret) and is_instance_valid(target) and not is_player:
-		var target_local := to_local(target.global_position)
-		var desired_turret_yaw := atan2(-target_local.x, -target_local.z)
-		turret.rotation.y = rotate_toward(turret.rotation.y, desired_turret_yaw, 1.25 * delta)
 
 func _physics_process(delta: float) -> void:
 	reload_left = maxf(0.0, reload_left - delta)
