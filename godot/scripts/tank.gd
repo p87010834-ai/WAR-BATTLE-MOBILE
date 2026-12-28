@@ -453,7 +453,9 @@ func _bot_drive(delta: float) -> void:
 func _find_nearest_opponent() -> Node3D:
 	var nearest: Node3D
 	var nearest_distance := INF
-	for candidate in get_tree().get_nodes_in_group("combat_vehicles"):
+	var manager := get_tree().get_first_node_in_group("game_manager")
+	var candidates: Array = manager.get_combat_vehicle_snapshot() if manager and manager.has_method("get_combat_vehicle_snapshot") else get_tree().get_nodes_in_group("combat_vehicles")
+	for candidate in candidates:
 		if candidate == self or not candidate is Node3D or not candidate.has_method("apply_damage"):
 			continue
 		var vehicle := candidate as Node3D
