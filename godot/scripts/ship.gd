@@ -92,6 +92,8 @@ func _ready() -> void:
 	var audio := get_tree().get_first_node_in_group("wbm_audio_manager")
 	if audio:
 		audio.attach_engine(self, "ship")
+	# Avoid synchronized naval target scans when multiple ships spawn together.
+	ai_target_scan_timer = randf_range(0.0, 1.0)
 
 func _process(delta: float) -> void:
 	_wave_phase += delta
