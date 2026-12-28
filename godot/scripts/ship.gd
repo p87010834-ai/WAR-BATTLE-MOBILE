@@ -214,6 +214,8 @@ func fire_guns() -> void:
 			_launch_naval_shell(target, damage)
 
 func _launch_naval_shell(victim: Node3D, damage: float) -> void:
+	if WbmShell.active_count >= WbmShell.MAX_ACTIVE:
+		return
 	var shell := Area3D.new()
 	shell.name = "NavalShell"
 	var collision := CollisionShape3D.new()
