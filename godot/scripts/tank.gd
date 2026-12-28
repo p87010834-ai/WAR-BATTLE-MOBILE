@@ -468,7 +468,7 @@ func _find_nearest_opponent() -> Node3D:
 	return nearest
 
 func fire_shell() -> void:
-	if reload_left > 0.0 or gun_disabled_left > 0.0:
+	if reload_left > 0.0 or gun_disabled_left > 0.0 or WbmShell.active_count >= WbmShell.MAX_ACTIVE:
 		return
 	reload_left = reload_seconds
 	var shell := Area3D.new()
