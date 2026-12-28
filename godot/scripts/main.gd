@@ -91,6 +91,7 @@ func start_match() -> void:
 	if game_mode == 0:
 		_build_capture_points()
 	_spawn_match()
+	_refresh_combat_vehicle_cache()
 	replay_recorder.start_recording()
 
 func _process(delta: float) -> void:
