@@ -92,8 +92,9 @@ func _ready() -> void:
 	var audio := get_tree().get_first_node_in_group("wbm_audio_manager")
 	if audio:
 		audio.attach_engine(self, "ship")
-	# Avoid synchronized naval target scans when multiple ships spawn together.
+	# Avoid synchronized naval target scans and wake allocations on ship spawn.
 	ai_target_scan_timer = randf_range(0.0, 1.0)
+	wake_timer = randf_range(0.0, 1.2)
 
 func _process(delta: float) -> void:
 	_wave_phase += delta
@@ -148,7 +149,7 @@ func _update_wake(delta: float) -> void:
 		return
 	# Wake particles are cosmetic; emit less often to avoid frequent node,
 	# material and tween allocations when several ships are active.
-	wake_timer = 0.8
+	wake_timer = 1.2
 	var wake := MeshInstance3D.new()
 	wake.mesh = _wake_mesh
 	var material := StandardMaterial3D.new()
