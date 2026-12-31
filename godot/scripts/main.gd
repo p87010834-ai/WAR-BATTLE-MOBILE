@@ -858,6 +858,10 @@ func _switch_to_tank() -> void:
 func _update_aircraft_camera(aircraft: WbmAircraft, delta: float) -> void:
 	if not is_instance_valid(battle_camera) or not is_instance_valid(aircraft):
 		return
+	# The smoke test can tear down a scene between queued camera updates.
+	# Skip this frame until the camera is back inside the active scene tree.
+	if not battle_camera.is_inside_tree() or not aircraft.is_inside_tree():
+		return
 	# Speed-responsive chase camera: pull back and widen the view at high speed,
 	# while keeping a stable, readable frame during low-speed manoeuvres.
 	var speed_ratio := clampf(aircraft.speed / maxf(aircraft.max_speed, 1.0), 0.0, 1.0)
