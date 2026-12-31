@@ -609,5 +609,5 @@ func _run_test() -> void:
 	restore_final_config.set_value("match", "team_size", old_team_size)
 	restore_final_config.save("user://match_config.cfg")
 
-	print("SMOKE TEST PASSED: scene, player tank, textured armor and aircraft and ship finishes, wheel assembly, AI teams, 3 capture points, HUD, touch controls and 10v10 deployment initialized") scene, player tank, textured armor and aircraft and ship finishes, wheel assembly, AI teams, 3 capture points, HUD and touch controls initialized")
+	print("SMOKE TEST PASSED: scene, player tank, textured armor and aircraft and ship finishes, wheel assembly, AI teams, 3 capture points, HUD, touch controls and 10v10 deployment initialized")
 	quit(0)
