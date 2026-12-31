@@ -580,5 +580,34 @@ func _run_test() -> void:
 	final_restore.set_value("match", "team_size", old_team_size)
 	final_restore.save("user://match_config.cfg")
 
-	print("SMOKE TEST PASSED: scene, player tank, textured armor and aircraft and ship finishes, wheel assembly, AI teams, 3 capture points, HUD and touch controls initialized")
+	# Validate the maximum supported ground match size (10v10) without
+	# changing saved match preferences after the test completes.
+	var ten_v_ten_config := ConfigFile.new()
+	ten_v_ten_config.load("user://match_config.cfg")
+	ten_v_ten_config.set_value("match", "battle_type", 1)
+	ten_v_ten_config.set_value("match", "team_size", 10)
+	ten_v_ten_config.save("user://match_config.cfg")
+	naval_game.queue_free()
+	await process_frame
+	var large_match_game := MAIN_SCENE.instantiate() as Node3D
+	root.add_child(large_match_game)
+	current_scene = large_match_game
+	await process_frame
+	await process_frame
+	large_match_game.call("start_match")
+	await process_frame
+	await process_frame
+	var large_match_allies: Array = large_match_game.get("allies")
+	var large_match_enemies: Array = large_match_game.get("enemies")
+	if large_match_allies.size() != 9 or large_match_enemies.size() != 10:
+		push_error("SMOKE TEST: 10v10 preset must spawn 9 allied bots plus the player and 10 enemy bots; got %d allies and %d enemies" % [large_match_allies.size(), large_match_enemies.size()])
+		quit(1)
+		return
+	var restore_final_config := ConfigFile.new()
+	restore_final_config.set_value("match", "battle_type", old_battle_type)
+	restore_final_config.set_value("match", "game_mode", old_game_mode)
+	restore_final_config.set_value("match", "team_size", old_team_size)
+	restore_final_config.save("user://match_config.cfg")
+
+	print("SMOKE TEST PASSED: scene, player tank, textured armor and aircraft and ship finishes, wheel assembly, AI teams, 3 capture points, HUD, touch controls and 10v10 deployment initialized") scene, player tank, textured armor and aircraft and ship finishes, wheel assembly, AI teams, 3 capture points, HUD and touch controls initialized")
 	quit(0)
